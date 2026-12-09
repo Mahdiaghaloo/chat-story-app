@@ -82,21 +82,21 @@ class MainActivity : AppCompatActivity() {
                     val choiceText = choiceObj.optString("text")
                     val targetNode = choiceObj.optString("target")
 
-                    val btn = Button(this).apply {
-                        text = choiceText
-                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_choice))
-                        setBackgroundResource(R.drawable.bg_choice_button)
-                        setOnClickListener {
-                            onUserChoice(choiceText, targetNode)
-                        }
+                    val btn = Button(this)
+                    btn.text = choiceText
+                    btn.setTextColor(ContextCompat.getColor(this, R.color.text_choice))
+                    btn.setBackgroundResource(R.drawable.bg_choice_button)
+                    btn.setOnClickListener {
+                        onUserChoice(choiceText, targetNode)
                     }
-                    val params = LinearLayout.LayoutParams(
+
+                    val lp = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        setMargins(0, 8, 0, 8)
-                    }
-                    choicesContainer.addView(btn, params)
+                    )
+                    lp.setMargins(0, 8, 0, 8)
+
+                    choicesContainer.addView(btn, lp)
                 }
                 choicesContainer.visibility = View.VISIBLE
             }
