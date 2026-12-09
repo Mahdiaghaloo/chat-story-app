@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">راز نیمه‌شب</string>
+    <string name="online_status">در حال نوشتن…</string>
+    <string name="status_online">آنلاین</string>
+    <string name="unknown_sender">ناشناس</string>
+    <string name="me_sender">من</string>
+    <string name="restart_story">شروع دوباره</string>
+</resources>

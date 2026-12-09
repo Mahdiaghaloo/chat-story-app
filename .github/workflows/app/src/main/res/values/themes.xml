@@ -1,0 +1,13 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.PersianChatStory" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Status bar and navigation bar -->
+        <item name="android:statusBarColor">@color/chat_header</item>
+        <item name="android:navigationBarColor">@color/chat_background</item>
+        <item name="android:windowBackground">@color/chat_background</item>
+        
+        <!-- Primary branding -->
+        <item name="colorPrimary">@color/typing_indicator</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/chat_surface</item>
+    </style>
+</resources>

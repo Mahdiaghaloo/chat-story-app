@@ -1,0 +1,215 @@
+{
+  "title": "راز نیمه‌شب",
+  "startNodeId": "node_1",
+  "nodes": [
+    {
+      "id": "node_1",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "سلام... تویی؟ بالاخره آنلاین شدی!",
+          "delayMillis": 600
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "لطفاً بگو که هنوز داخل ساختمونی. همه درها رو از بیرون قفل کردن...",
+          "delayMillis": 1200
+        }
+      ],
+      "choices": [
+        {
+          "text": "تو کی هستی؟ از کجا شماره من رو داری؟",
+          "nextNodeId": "node_2_who"
+        },
+        {
+          "text": "آره من طبقه‌ سوم هستم، چرا درها قفله؟! چی شده؟",
+          "nextNodeId": "node_2_where"
+        }
+      ]
+    },
+    {
+      "id": "node_2_who",
+      "messages": [
+        {
+          "sender": "me",
+          "senderName": "من",
+          "text": "تو کی هستی؟ از کجا شماره من رو داری؟",
+          "delayMillis": 0
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "وقت برای توضیح نیست! اگر شماره‌ات رو نداشتم الان زنده نبودی.",
+          "delayMillis": 1000
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "صدای پا داره از سمت پله‌های اضطراری میاد... سریع چراغ‌ها رو خاموش کن!",
+          "delayMillis": 1400
+        }
+      ],
+      "choices": [
+        {
+          "text": "چراغ‌ها رو خاموش کردم و زیر میز پنهان شدم.",
+          "nextNodeId": "node_3_hide"
+        },
+        {
+          "text": "نمی‌تونم بهت اعتماد کنم، دارم زنگ می‌زنم به پلیس!",
+          "nextNodeId": "node_3_police"
+        }
+      ]
+    },
+    {
+      "id": "node_2_where",
+      "messages": [
+        {
+          "sender": "me",
+          "senderName": "من",
+          "text": "آره من طبقه‌ سوم هستم، چرا درها قفله؟! چی شده؟",
+          "delayMillis": 0
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "سیستم امنیتی آزمایشگاه هک شده. اون موجود... از محفظه شماره ۴ فرار کرده!",
+          "delayMillis": 1100
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "کارت کلید قرمز همراهته؟ برای باز کردن در بالکن بهش نیاز داری.",
+          "delayMillis": 1500
+        }
+      ],
+      "choices": [
+        {
+          "text": "کارت همراهمه، میرم سمت راهروی شرقی.",
+          "nextNodeId": "node_3_east"
+        },
+        {
+          "text": "کارت توی اتاق بایگانی جا مونده، برگردم برش دارم؟",
+          "nextNodeId": "node_3_archive"
+        }
+      ]
+    },
+    {
+      "id": "node_3_hide",
+      "messages": [
+        {
+          "sender": "me",
+          "senderName": "من",
+          "text": "چراغ‌ها رو خاموش کردم و زیر میز پنهان شدم.",
+          "delayMillis": 0
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "نفس نکش... درست پشت در اتاقیه که توش هستی...",
+          "delayMillis": 1200
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "دستگیره در به آرومی تکون خورد...",
+          "delayMillis": 1800
+        }
+      ],
+      "choices": [
+        {
+          "text": "پایان فصل اول (شروع مجدد داستان)",
+          "nextNodeId": "node_1"
+        }
+      ]
+    },
+    {
+      "id": "node_3_police",
+      "messages": [
+        {
+          "sender": "me",
+          "senderName": "من",
+          "text": "نمی‌تونم بهت اعتماد کنم، دارم زنگ می‌زنم به پلیس!",
+          "delayMillis": 0
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "خطوط تلفن قطعه، خودت چک کن! تنها کانال ارتباطیت من هستم...",
+          "delayMillis": 1000
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "حالا اگر هنوز می‌خوای زنده بمونی، به حرفم گوش کن.",
+          "delayMillis": 1500
+        }
+      ],
+      "choices": [
+        {
+          "text": "خیلی خب، تسلیمم. قدم بعدی چیه؟",
+          "nextNodeId": "node_3_hide"
+        }
+      ]
+    },
+    {
+      "id": "node_3_east",
+      "messages": [
+        {
+          "sender": "me",
+          "senderName": "من",
+          "text": "کارت همراهمه، میرم سمت راهروی شرقی.",
+          "delayMillis": 0
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "عالیه! فقط با شتاب نرو. سنسورهای حرارتی هنوز فعالن.",
+          "delayMillis": 1000
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "رسیدی به بالکن بمون تا برات طناب فرود رو آماده کنم...",
+          "delayMillis": 1500
+        }
+      ],
+      "choices": [
+        {
+          "text": "پایان فصل اول (شروع مجدد داستان)",
+          "nextNodeId": "node_1"
+        }
+      ]
+    },
+    {
+      "id": "node_3_archive",
+      "messages": [
+        {
+          "sender": "me",
+          "senderName": "من",
+          "text": "کارت توی اتاق بایگانی جا مونده، برگردم برش دارم؟",
+          "delayMillis": 0
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "نه هرگز برنگرد! دوربین‌ها نشون میدن اونجاست!",
+          "delayMillis": 1000
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "مستقیم برو به اتاق کنترل...",
+          "delayMillis": 1400
+        }
+      ],
+      "choices": [
+        {
+          "text": "پایان فصل اول (شروع مجدد داستان)",
+          "nextNodeId": "node_1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    
+    <!-- Dark Chat Theme Palette -->
+    <color name="chat_background">#121820</color>
+    <color name="chat_header">#1A222D</color>
+    <color name="chat_surface">#222D3B</color>
+    
+    <!-- Bubble colors -->
+    <color name="bubble_outgoing">#056162</color>
+    <color name="bubble_incoming">#262D31</color>
+    
+    <!-- Text colors -->
+    <color name="text_primary">#E1E9EB</color>
+    <color name="text_secondary">#8B9CA7</color>
+    <color name="text_choice">#FFFFFF</color>
+    
+    <!-- Accent & Choice colors -->
+    <color name="accent_gold">#E5A93C</color>
+    <color name="choice_button_bg">#1E2C3A</color>
+    <color name="choice_button_stroke">#3B4E63</color>
+    <color name="typing_indicator">#00AF9C</color>
+</resources>
