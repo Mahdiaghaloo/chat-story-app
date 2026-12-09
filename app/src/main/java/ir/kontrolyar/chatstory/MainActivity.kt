@@ -84,20 +84,19 @@ class MainActivity : AppCompatActivity() {
 
                     val btn = Button(this).apply {
                         text = choiceText
-                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.choice_text))
+                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_choice))
                         setBackgroundResource(R.drawable.bg_choice_button)
-                        val params = LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                        ).apply {
-                            setMargins(0, 8, 0, 8)
-                        }
-                        layoutParams = params
                         setOnClickListener {
                             onUserChoice(choiceText, targetNode)
                         }
                     }
-                    choicesContainer.addView(btn)
+                    val params = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        setMargins(0, 8, 0, 8)
+                    }
+                    choicesContainer.addView(btn, params)
                 }
                 choicesContainer.visibility = View.VISIBLE
             }
