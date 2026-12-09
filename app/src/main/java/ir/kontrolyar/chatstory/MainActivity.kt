@@ -8,17 +8,16 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var rvChat: RecyclerView
-    private lateinit var layoutChoices: LinearLayout
-    private lateinit var btnChoice1: Button
-    private lateinit var btnChoice2: Button
-    private lateinit var tvTyping: TextView
+    private lateinit var rvMessages: RecyclerView
+    private lateinit var choicesContainer: LinearLayout
+    private lateinit var typingIndicator: TextView
 
     private val messages = mutableListOf<ChatMessage>()
     private lateinit var adapter: ChatAdapter
@@ -29,17 +28,15 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        rvChat = findViewById(R.id.rvChat)
-        layoutChoices = findViewById(R.id.layoutChoices)
-        btnChoice1 = findViewById(R.id.btnChoice1)
-        btnChoice2 = findViewById(R.id.btnChoice2)
-        tvTyping = findViewById(R.id.tvTyping)
+        rvMessages = findViewById(R.id.rvMessages)
+        choicesContainer = findViewById(R.id.choicesContainer)
+        typingIndicator = findViewById(R.id.typingIndicator)
 
         adapter = ChatAdapter(messages)
-        rvChat.layoutManager = LinearLayoutManager(this).apply {
+        rvMessages.layoutManager = LinearLayoutManager(this).apply {
             stackFromEnd = true
         }
-        rvChat.adapter = adapter
+        rvMessages.adapter = adapter
 
         loadStory()
         playNode(currentNodeId)
@@ -58,47 +55,66 @@ class MainActivity : AppCompatActivity() {
         val nodes = storyJson?.optJSONObject("nodes") ?: return
         val node = nodes.optJSONObject(nodeId) ?: return
 
-        layoutChoices.visibility = View.GONE
-        tvTyping.visibility = View.VISIBLE
+        choicesContainer.removeAllViews()
+        choicesContainer.visibility = View.GONE
+        typingIndicator.visibility = View.VISIBLE
 
         Handler(Looper.getMainLooper()).postDelayed({
-            tvTyping.visibility = View.GONE
+            typingIndicator.visibility = View.GONE
 
             val sender = node.optString("sender", "ناشناس")
             val text = node.optString("text", "")
-            messages.add(ChatMessage(senderName = sender, text = text, isUser = false))
+            messages.add(
+                ChatMessage(
+                    senderName = sender,
+                    messageText = text,
+                    isUser = false
+                )
+            )
             adapter.notifyItemInserted(messages.size - 1)
-            rvChat.scrollToPosition(messages.size - 1)
+            rvMessages.scrollToPosition(messages.size - 1)
 
             val choices = node.optJSONArray("choices")
             if (choices != null && choices.length() > 0) {
-                layoutChoices.visibility = View.VISIBLE
+                choicesContainer.removeAllViews()
+                for (i in 0 until choices.length()) {
+                    val choiceObj = choices.getJSONObject(i)
+                    val choiceText = choiceObj.optString("text")
+                    val targetNode = choiceObj.optString("target")
 
-                val c1 = choices.getJSONObject(0)
-                btnChoice1.text = c1.optString("text")
-                btnChoice1.setOnClickListener {
-                    onUserChoice(c1.optString("text"), c1.optString("target"))
-                }
-
-                if (choices.length() > 1) {
-                    val c2 = choices.getJSONObject(1)
-                    btnChoice2.text = c2.optString("text")
-                    btnChoice2.visibility = View.VISIBLE
-                    btnChoice2.setOnClickListener {
-                        onUserChoice(c2.optString("text"), c2.optString("target"))
+                    val btn = Button(this).apply {
+                        text = choiceText
+                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.choice_text))
+                        setBackgroundResource(R.drawable.bg_choice_button)
+                        val params = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply {
+                            setMargins(0, 8, 0, 8)
+                        }
+                        layoutParams = params
+                        setOnClickListener {
+                            onUserChoice(choiceText, targetNode)
+                        }
                     }
-                } else {
-                    btnChoice2.visibility = View.GONE
+                    choicesContainer.addView(btn)
                 }
+                choicesContainer.visibility = View.VISIBLE
             }
         }, 1200)
     }
 
     private fun onUserChoice(choiceText: String, targetNodeId: String) {
-        messages.add(ChatMessage(senderName = "شما", text = choiceText, isUser = true))
+        messages.add(
+            ChatMessage(
+                senderName = "شما",
+                messageText = choiceText,
+                isUser = true
+            )
+        )
         adapter.notifyItemInserted(messages.size - 1)
-        rvChat.scrollToPosition(messages.size - 1)
-        layoutChoices.visibility = View.GONE
+        rvMessages.scrollToPosition(messages.size - 1)
+        choicesContainer.visibility = View.GONE
 
         currentNodeId = targetNodeId
         playNode(targetNodeId)
