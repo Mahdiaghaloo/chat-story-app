@@ -42,20 +42,20 @@ class ChatAdapter(
     override fun getItemCount(): Int = messages.size
 
     class OutgoingViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvMessage: TextView = itemView.findViewById(R.id.tvMessageOutgoing)
+        private val tvMessage: TextView = itemView.findViewById(R.id.tvMessageText)
 
         fun bind(message: ChatMessage) {
-            tvMessage.text = message.text
+            tvMessage.text = message.messageText
         }
     }
 
     class IncomingViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvSender: TextView = itemView.findViewById(R.id.tvSender)
-        private val tvMessage: TextView = itemView.findViewById(R.id.tvMessageIncoming)
+        private val tvSender: TextView = itemView.findViewById(R.id.tvSenderName)
+        private val tvMessage: TextView = itemView.findViewById(R.id.tvMessageText)
 
         fun bind(message: ChatMessage) {
             tvSender.text = message.senderName
-            tvMessage.text = message.text
+            tvMessage.text = message.messageText
         }
     }
 }
