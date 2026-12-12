@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import ir.kontrolyar.chatstory.R
 import ir.kontrolyar.chatstory.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -18,16 +19,16 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // تنظیم هدر
+        // تنظیم هدر صفحه
         binding.tvHeaderTitle.text = "ناشناس"
         binding.tvHeaderStatus.text = "آنلاین"
 
-        // تنظیم ریسایکلروی با شناسه‌ی صحیح در XML
+        // تنظیم لیست پیام‌ها
         chatAdapter = ChatAdapter(messageList)
         binding.rvMessages.layoutManager = LinearLayoutManager(this)
         binding.rvMessages.adapter = chatAdapter
 
-        // شروع سناریو
+        // شروع بازی و سناریو
         startStory()
     }
 
