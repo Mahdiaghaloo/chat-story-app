@@ -15,12 +15,33 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import ir.kontrolyar.chatstory.R
-import ir.kontrolyar.chatstory.StoryGraph
-import ir.kontrolyar.chatstory.Choice
-import ir.kontrolyar.chatstory.MessageItem
+
+// مدل‌های داده به صورت اختصاصی داخل اکتیویتی تا هیچ خطای Unresolved پیش نیاید
+data class StoryRoot(
+    @SerializedName("title") val title: String? = null,
+    @SerializedName("startNodeId") val startNodeId: String? = null,
+    @SerializedName("nodes") val nodes: Map<String, StoryNodeItem> = emptyMap()
+)
+
+data class StoryNodeItem(
+    @SerializedName("id") val id: String? = null,
+    @SerializedName("messages") val messages: List<StoryMessageItem> = emptyList(),
+    @SerializedName("choices") val choices: List<StoryChoiceItem> = emptyList()
+)
+
+data class StoryMessageItem(
+    @SerializedName("sender") val sender: String? = null,
+    @SerializedName("text") val text: String = "",
+    @SerializedName("isIncoming") val isIncoming: Boolean = true
+)
+
+data class StoryChoiceItem(
+    @SerializedName("text") val text: String = "",
+    @SerializedName("nextNodeId") val nextNodeId: String = ""
+)
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,7 +53,7 @@ class MainActivity : AppCompatActivity() {
     private val messages = mutableListOf<MessageItem>()
     private lateinit var chatAdapter: ChatAdapter
 
-    private var storyGraph: StoryGraph? = null
+    private var storyData: StoryRoot? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,12 +77,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val json = assets.open("story.json").bufferedReader().use { it.readText() }
-                val parsedGraph = Gson().fromJson(json, StoryGraph::class.java)
-                storyGraph = parsedGraph
+                storyData = Gson().fromJson(json, StoryRoot::class.java)
 
-                if (parsedGraph != null) {
-                    tvContactName.text = parsedGraph.title ?: "ناشناس"
-                    val startId = parsedGraph.startNodeId ?: parsedGraph.nodes.keys.firstOrNull() ?: "start"
+                storyData?.let { data ->
+                    tvContactName.text = data.title ?: "ناشناس"
+                    val startId = data.startNodeId ?: data.nodes.keys.firstOrNull() ?: "start"
                     playNode(startId)
                 }
             } catch (e: Exception) {
@@ -72,8 +92,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun playNode(nodeId: String) {
-        val currentGraph = storyGraph ?: return
-        val node = currentGraph.nodes[nodeId]
+        val root = storyData ?: return
+        val node = root.nodes[nodeId]
         if (node == null) {
             tvStatus.text = "پایان فصل"
             choicesContainer.removeAllViews()
@@ -81,7 +101,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // پنهان کردن دکمه‌های قبلی
+        // مخفی‌سازی و خالی کردن دکمه‌ها در حین ارسال پیام
         choicesContainer.removeAllViews()
         choicesContainer.visibility = View.GONE
 
@@ -114,7 +134,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showChoices(choices: List<Choice>) {
+    private fun showChoices(choices: List<StoryChoiceItem>) {
         choicesContainer.removeAllViews()
         choicesContainer.visibility = View.VISIBLE
 
@@ -167,7 +187,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener {
                 messages.clear()
                 chatAdapter.notifyDataSetChanged()
-                val startId = storyGraph?.startNodeId ?: "start"
+                val startId = storyData?.startNodeId ?: "start"
                 playNode(startId)
             }
         }
