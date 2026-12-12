@@ -1,11 +1,15 @@
 package ir.kontrolyar.chatstory
 
+import android.content.Context
+import android.os.Build
 import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,108 +17,170 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.InputStreamReader
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var adapter: ChatAdapter
+    private lateinit var rvMessages: RecyclerView
     private lateinit var choicesContainer: LinearLayout
     private lateinit var tvStatus: TextView
-    private val messageList = mutableListOf<MessageItem>()
-    private var story: Story? = null
+    private lateinit var tvContactName: TextView
+
+    private val messages = mutableListOf<MessageItem>()
+    private lateinit var chatAdapter: ChatAdapter
+
+    private var storyGraph: StoryGraph? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        recyclerView = findViewById(R.id.recyclerViewChat)
-        choicesContainer = findViewById(R.id.layoutChoices)
+        rvMessages = findViewById(R.id.rvMessages)
+        choicesContainer = findViewById(R.id.choicesContainer)
         tvStatus = findViewById(R.id.tvStatus)
+        tvContactName = findViewById(R.id.tvContactName)
 
-        adapter = ChatAdapter(messageList)
-        recyclerView.layoutManager = LinearLayoutManager(this).apply {
+        chatAdapter = ChatAdapter(messages)
+        rvMessages.layoutManager = LinearLayoutManager(this).apply {
             stackFromEnd = true
         }
-        recyclerView.adapter = adapter
+        rvMessages.adapter = chatAdapter
 
         loadStoryAndStart()
     }
 
     private fun loadStoryAndStart() {
-        try {
-            assets.open("story.json").use { inputStream ->
-                val reader = InputStreamReader(inputStream)
-                story = Gson().fromJson(reader, Story::class.java)
-            }
+        lifecycleScope.launch {
+            try {
+                val json = assets.open("story.json").bufferedReader().use { it.readText() }
+                storyGraph = Gson().fromJson(json, StoryGraph::class.java)
 
-            val startId = story?.startNodeId ?: "node_1"
-            playNode(startId)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "خطا در لود داستان: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                storyGraph?.let { graph ->
+                    tvContactName.text = graph.title ?: "ناشناس"
+                    val startId = graph.startNodeId ?: graph.nodes.keys.firstOrNull() ?: "start"
+                    playNode(startId)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                tvStatus.text = "خطا در بارگذاری داستان"
+            }
         }
     }
 
     private fun playNode(nodeId: String) {
-        val node = story?.nodes?.get(nodeId) ?: return
-
-        lifecycleScope.launch {
+        val node = storyGraph?.nodes?.get(nodeId)
+        if (node == null) {
+            tvStatus.text = "پایان فصل"
             choicesContainer.removeAllViews()
             choicesContainer.visibility = View.GONE
-
-            for (msg in node.messages) {
-                if (msg.isIncoming) {
-                    tvStatus.text = "در حال نوشتن..."
-                }
-                delay(msg.delayMillis)
-                tvStatus.text = "آنلاین"
-
-                messageList.add(msg)
-                adapter.notifyItemInserted(messageList.size - 1)
-                recyclerView.smoothScrollToPosition(messageList.size - 1)
-            }
-
-            showChoices(node.choices)
-        }
-    }
-
-    private fun showChoices(choices: List<ChoiceItem>) {
-        if (choices.isEmpty()) {
-            tvStatus.text = "پایان فصل"
             return
         }
 
+        // پنهان کردن و خالی کردن فوری دکمه‌ها
         choicesContainer.removeAllViews()
-        for (choice in choices) {
-            val button = Button(this).apply {
-                text = choice.text
-                setBackgroundResource(R.drawable.bg_choice_button)
-                setTextColor(resources.getColor(R.color.text_choice, theme))
-                setOnClickListener {
-                    // ارسال پاسخ کاربر به صورت پیام سمت راست
-                    val userMsg = MessageItem(
-                        id = System.currentTimeMillis().toString(),
-                        text = choice.text,
-                        isIncoming = false,
-                        delayMillis = 0
-                    )
-                    messageList.add(userMsg)
-                    adapter.notifyItemInserted(messageList.size - 1)
-                    recyclerView.smoothScrollToPosition(messageList.size - 1)
+        choicesContainer.visibility = View.GONE
 
-                    playNode(choice.targetNodeId)
+        lifecycleScope.launch {
+            for (msg in node.messages) {
+                if (msg.isIncoming) {
+                    tvStatus.text = "در حال نوشتن..."
+                    val delayTime = (msg.text.length * 35L).coerceIn(1000L, 2200L)
+                    delay(delayTime)
+                    triggerVibration()
+                } else {
+                    delay(400L)
+                }
+
+                messages.add(MessageItem(msg.text, msg.isIncoming))
+                chatAdapter.notifyItemInserted(messages.size - 1)
+                rvMessages.smoothScrollToPosition(messages.size - 1)
+            }
+
+            if (node.choices.isNullOrEmpty()) {
+                tvStatus.text = "پایان داستان"
+                showRestartButton()
+            } else {
+                tvStatus.text = "آنلاین"
+                delay(300L)
+                showChoices(node.choices)
+            }
+        }
+    }
+
+    private fun showChoices(choices: List<Choice>) {
+        choicesContainer.removeAllViews()
+        choicesContainer.visibility = View.VISIBLE
+
+        for (choice in choices) {
+            val btn = Button(this).apply {
+                text = choice.text
+                textSize = 14f
+                setTextColor(resources.getColor(android.R.color.white, theme))
+                setBackgroundResource(R.drawable.bg_choice_button)
+                val params = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    setMargins(0, 10, 0, 10)
+                }
+                layoutParams = params
+
+                setOnClickListener {
+                    // غیرفعال کردن کلیک مجدد
+                    choicesContainer.removeAllViews()
+                    choicesContainer.visibility = View.GONE
+
+                    // اضافه شدن پیام انتخابی کاربر به چت
+                    messages.add(MessageItem(choice.text, isIncoming = false))
+                    chatAdapter.notifyItemInserted(messages.size - 1)
+                    rvMessages.smoothScrollToPosition(messages.size - 1)
+
+                    // اجرای گره بعدی سناریو
+                    playNode(choice.nextNodeId)
                 }
             }
+            choicesContainer.addView(btn)
+        }
+    }
+
+    private fun showRestartButton() {
+        choicesContainer.removeAllViews()
+        choicesContainer.visibility = View.VISIBLE
+
+        val btnRestart = Button(this).apply {
+            text = "شروع مجدد بازی 🔄"
+            textSize = 15f
+            setTextColor(resources.getColor(android.R.color.white, theme))
+            setBackgroundResource(R.drawable.bg_choice_button)
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                setMargins(0, 8, 0, 8)
+                setMargins(0, 12, 0, 12)
             }
-            button.layoutParams = params
-            choicesContainer.addView(button)
+            layoutParams = params
+
+            setOnClickListener {
+                messages.clear()
+                chatAdapter.notifyDataSetChanged()
+                val startId = storyGraph?.startNodeId ?: "start"
+                playNode(startId)
+            }
         }
-        choicesContainer.visibility = View.VISIBLE
+        choicesContainer.addView(btnRestart)
+    }
+
+    private fun triggerVibration() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                vibratorManager?.defaultVibrator?.vibrate(
+                    VibrationEffect.createOneShot(45, VibrationEffect.DEFAULT_AMPLITUDE)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                vibrator?.vibrate(45)
+            }
+        } catch (_: Exception) {}
     }
 }
