@@ -1,55 +1,152 @@
 {
-  "title": "راز نیمه‌شب",
-  "startNodeId": "node_1",
+  "title": "سایه پشت پنجره",
+  "startNodeId": "start",
   "nodes": {
-    "node_1": {
-      "id": "node_1",
+    "start": {
+      "id": "start",
       "messages": [
-        {
-          "id": "m1",
-          "text": "سلام... بیداری؟",
-          "isIncoming": true,
-          "delayMillis": 800
-        },
-        {
-          "id": "m2",
-          "text": "فکر کنم یکی پشت در خونمه!",
-          "isIncoming": true,
-          "delayMillis": 1500
-        }
+        {"sender": "contact", "text": "سلام... بیداری؟ توروخدا بگو که بیداری!", "isIncoming": true},
+        {"sender": "contact", "text": "یه صدای عجیب از طبقه پایین میاد...", "isIncoming": true}
       ],
       "choices": [
-        {
-          "text": "چی؟ شوخی می‌کنی؟ کیه؟",
-          "targetNodeId": "node_2"
-        },
-        {
-          "text": "چراغ‌ها رو خاموش کن و به پلیس زنگ بزن!",
-          "targetNodeId": "node_3"
-        }
+        {"text": "سلام مهرنوش، چیشده؟! آروم باش.", "nextNodeId": "node_calm"},
+        {"text": "شاید صدای باده، پنجره‌ها رو بستی؟", "nextNodeId": "node_wind"}
       ]
     },
-    "node_2": {
-      "id": "node_2",
+
+    "node_calm": {
+      "id": "node_calm",
       "messages": [
-        {
-          "id": "m3",
-          "text": "شوخی چیه؟! صدای پاشنه کفش میاد...",
-          "isIncoming": true,
-          "delayMillis": 1200
-        }
+        {"sender": "contact", "text": "نمی‌تونم آروم باشم! صدای شکستن شیشه اومد...", "isIncoming": true},
+        {"sender": "contact", "text": "کسی اومده توی هال! صدای قدم‌هاش رو قشنگ می‌شنوم.", "isIncoming": true}
+      ],
+      "choices": [
+        {"text": "در اتاقت رو قفل کن و سریع چراغ رو خاموش کن!", "nextNodeId": "node_lock_door"},
+        {"text": "زنگ بزن ۱۱۰، همین الان!", "nextNodeId": "node_call_police"}
+      ]
+    },
+
+    "node_wind": {
+      "id": "node_wind",
+      "messages": [
+        {"sender": "contact", "text": "باد نیست احمق! صدای پای سنگینه...", "isIncoming": true},
+        {"sender": "contact", "text": "داره آروم آروم از پله‌های چوبی میاد بالا. صدای جیرجیر پله‌ها رو می‌شنوم!", "isIncoming": true}
+      ],
+      "choices": [
+        {"text": "سریع برو پشت کمد دیواری قایم شو، تکون نخور!", "nextNodeId": "node_hide_closet"},
+        {"text": "در رو قفل کن و یه وسیله سنگین بذار پشتش!", "nextNodeId": "node_lock_door"}
+      ]
+    },
+
+    "node_call_police": {
+      "id": "node_call_police",
+      "messages": [
+        {"sender": "contact", "text": "گوشیم آنتن تماسش پریده! فقط همین نت ضعیف مونده...", "isIncoming": true},
+        {"sender": "contact", "text": "خدایا... دستگیره در اتاق تکون خورد!", "isIncoming": true},
+        {"sender": "contact", "text": "یکی داره از اون طرف با دستگیره ور میره!", "isIncoming": true}
+      ],
+      "choices": [
+        {"text": "جیغ نکش! برو تو کمد نفس نکش!", "nextNodeId": "node_hide_closet"},
+        {"text": "داد بزن بگو پلیس تو راهه و اسلحه داری!", "nextNodeId": "node_bluff"}
+      ]
+    },
+
+    "node_lock_door": {
+      "id": "node_lock_door",
+      "messages": [
+        {"sender": "contact", "text": "کلید روی در نبود... قفل نمیشه لعنتی!", "isIncoming": true},
+        {"sender": "contact", "text": "فقط تونستم میز مطالعه رو بکشم جلوی در.", "isIncoming": true},
+        {"sender": "contact", "text": "یه سایه بلند از زیر شکاف در افتاده تو اتاق... ایستاده همونجا!", "isIncoming": true}
+      ],
+      "choices": [
+        {"text": "از پنجره بالکن بپر تو حیاط پشتی!", "nextNodeId": "node_balcony"},
+        {"text": "پشت تخت روی زمین دراز بکش و هیچ صدایی نده.", "nextNodeId": "node_under_bed"}
+      ]
+    },
+
+    "node_hide_closet": {
+      "id": "node_hide_closet",
+      "messages": [
+        {"sender": "contact", "text": "اومدم تو کمد... تاریکی مطلقه.", "isIncoming": true},
+        {"sender": "contact", "text": "در اتاق با لگد باز شد!", "isIncoming": true},
+        {"sender": "contact", "text": "داره نفس‌نفس می‌زنه... بوی عجیبی میاد، مثل بنزین و نم...", "isIncoming": true},
+        {"sender": "contact", "text": "داره به سمت کمد میاد...", "isIncoming": true}
+      ],
+      "choices": [
+        {"text": "اگر کمد باز شد، با هر چی دستته به چشماش حمله کن!", "nextNodeId": "node_attack"},
+        {"text": "فقط التماس کن و بی‌حرکت بمون شاید نبینه...", "nextNodeId": "node_freeze"}
+      ]
+    },
+
+    "node_bluff": {
+      "id": "node_bluff",
+      "messages": [
+        {"sender": "contact", "text": "فریاد زدم... سکوت شد.", "isIncoming": true},
+        {"sender": "contact", "text": "یه لحظه مکث کرد...", "isIncoming": true},
+        {"sender": "contact", "text": "وای نه... شروع کرد به خندیدن! یه خنده بم و آروم...", "isIncoming": true},
+        {"sender": "contact", "text": "گفت: «می‌دونم تنهایی مهرنوش... خودت درو باز کن.» اون اسممو می‌دونه!!", "isIncoming": true}
+      ],
+      "choices": [
+        {"text": "فرار کن به سمت بالکن، سریع!", "nextNodeId": "node_balcony"},
+        {"text": "بپرس کی هستی و چی از جونم می‌خوای؟!", "nextNodeId": "node_confront"}
+      ]
+    },
+
+    "node_balcony": {
+      "id": "node_balcony",
+      "messages": [
+        {"sender": "contact", "text": "در بالکن رو باز کردم... بارون شدیدی میاد.", "isIncoming": true},
+        {"sender": "contact", "text": "ارتفاعش تا زمین زیاده، اما یه درخت چنار چسبیده به لبه.", "isIncoming": true},
+        {"sender": "contact", "text": "پریدم روی شاخه... دستم لیز خورد ولی گرفتمش!", "isIncoming": true},
+        {"sender": "contact", "text": "رسیدم روی زمین! دارم به سمت جاده اصلی می‌دوم... نجات پیدا کردم!", "isIncoming": true},
+        {"sender": "contact", "text": "[پایان خوش: فرار در نیمه‌شب - فصل ۱ به پایان رسید]", "isIncoming": true}
       ],
       "choices": []
     },
-    "node_3": {
-      "id": "node_3",
+
+    "node_attack": {
+      "id": "node_attack",
       "messages": [
-        {
-          "id": "m4",
-          "text": "تلفنم شارژ نداره... دستم داره می‌لرزه!",
-          "isIncoming": true,
-          "delayMillis": 1200
-        }
+        {"sender": "contact", "text": "در کمد باز شد... چاقوی جیبی رو فرو کردم تو بازوش!", "isIncoming": true},
+        {"sender": "contact", "text": "فریاد کشید و افتاد عقب... ماسک از روی صورتش افتاد...", "isIncoming": true},
+        {"sender": "contact", "text": "خدای من... این که... این که نگهبان ویلاست!!", "isIncoming": true},
+        {"sender": "contact", "text": "سریع سوئیچ ماشینش از جیبش افتاد و برداشتم... دارم فرار می‌کنم!", "isIncoming": true},
+        {"sender": "contact", "text": "[پایان معمایی: فاش شدن هویت - ادامه در فصل ۲]", "isIncoming": true}
+      ],
+      "choices": []
+    },
+
+    "node_under_bed": {
+      "id": "node_under_bed",
+      "messages": [
+        {"sender": "contact", "text": "میز رو کنار زد و اومد تو...", "isIncoming": true},
+        {"sender": "contact", "text": "چکمه‌های سیاه و گلی‌اش رو درست روبه‌روی چشمام می‌بینم.", "isIncoming": true},
+        {"sender": "contact", "text": "خم شد پایین...", "isIncoming": true},
+        {"sender": "contact", "text": "داره نگاهم می‌کنه... و لبخند می‌زنه...", "isIncoming": true},
+        {"sender": "contact", "text": "[ارتباط قطع شد...]", "isIncoming": true},
+        {"sender": "contact", "text": "[پایان تلخ: سکوت ابدی - بازی از نو؟]", "isIncoming": true}
+      ],
+      "choices": []
+    },
+
+    "node_freeze": {
+      "id": "node_freeze",
+      "messages": [
+        {"sender": "contact", "text": "در کمد آروم باز شد...", "isIncoming": true},
+        {"sender": "contact", "text": "یه دستکش چرمی دستمو گرفت و کشید بیرون...", "isIncoming": true},
+        {"sender": "contact", "text": "[ارتباط قطع شد... آخرین موقعیت ثبت شده: جاده شمال]", "isIncoming": true},
+        {"sender": "contact", "text": "[پایان سیاه: ناپدید شده - بازی از نو؟]", "isIncoming": true}
+      ],
+      "choices": []
+    },
+
+    "node_confront": {
+      "id": "node_confront",
+      "messages": [
+        {"sender": "contact", "text": "پرسیدم کی هستی؟", "isIncoming": true},
+        {"sender": "contact", "text": "گفت: «نامه پدرت هنوز پیش منه... کلید گاوصندوق توی همین اتاقه.»", "isIncoming": true},
+        {"sender": "contact", "text": "اون اصلاً نمی‌خواد به من صدمه بزنه... دنبال امانت پدرمه!", "isIncoming": true},
+        {"sender": "contact", "text": "[پایان رازآلود: پرونده میراث خانوادگی - ادامه در فصل ۲]", "isIncoming": true}
       ],
       "choices": []
     }
