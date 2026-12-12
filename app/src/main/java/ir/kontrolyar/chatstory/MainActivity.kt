@@ -1,149 +1,120 @@
 package ir.kontrolyar.chatstory
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import org.json.JSONObject
+import com.google.gson.Gson
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.io.InputStreamReader
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var rvMessages: RecyclerView
-    private lateinit var choicesContainer: LinearLayout
-    private lateinit var typingIndicator: TextView
-
-    private val messagesList = mutableListOf<ChatMessage>()
+    private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: ChatAdapter
-    private var storyJson: JSONObject? = null
-    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var choicesContainer: LinearLayout
+    private lateinit var tvStatus: TextView
+    private val messageList = mutableListOf<MessageItem>()
+    private var story: Story? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        rvMessages = findViewById(R.id.rvMessages)
-        choicesContainer = findViewById(R.id.choicesContainer)
-        typingIndicator = findViewById(R.id.typingIndicator)
+        recyclerView = findViewById(R.id.recyclerViewChat)
+        choicesContainer = findViewById(R.id.layoutChoices)
+        tvStatus = findViewById(R.id.tvStatus)
 
-        adapter = ChatAdapter(messagesList)
-        rvMessages.layoutManager = LinearLayoutManager(this).apply {
+        adapter = ChatAdapter(messageList)
+        recyclerView.layoutManager = LinearLayoutManager(this).apply {
             stackFromEnd = true
         }
-        rvMessages.adapter = adapter
+        recyclerView.adapter = adapter
 
         loadStoryAndStart()
     }
 
     private fun loadStoryAndStart() {
         try {
-            val jsonString = assets.open("story.json").bufferedReader().use { it.readText() }
-            storyJson = JSONObject(jsonString)
-            
-            // دریافت آیدی اولین گره از فایل (مثلاً node_1 یا start)
-            val startId = storyJson?.optString("startNodeId", "node_1") ?: "node_1"
+            assets.open("story.json").use { inputStream ->
+                val reader = InputStreamReader(inputStream)
+                story = Gson().fromJson(reader, Story::class.java)
+            }
+
+            val startId = story?.startNodeId ?: "node_1"
             playNode(startId)
         } catch (e: Exception) {
             e.printStackTrace()
+            Toast.makeText(this, "خطا در لود داستان: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
         }
     }
 
     private fun playNode(nodeId: String) {
-        val nodes = storyJson?.optJSONObject("nodes") ?: return
-        val node = nodes.optJSONObject(nodeId) ?: return
+        val node = story?.nodes?.get(nodeId) ?: return
 
-        choicesContainer.removeAllViews()
-        choicesContainer.visibility = View.GONE
+        lifecycleScope.launch {
+            choicesContainer.removeAllViews()
+            choicesContainer.visibility = View.GONE
 
-        val msgsArray = node.optJSONArray("messages")
-        if (msgsArray != null && msgsArray.length() > 0) {
-            displayNodeMessages(msgsArray, 0) {
-                showChoices(node)
+            for (msg in node.messages) {
+                if (msg.isIncoming) {
+                    tvStatus.text = "در حال نوشتن..."
+                }
+                delay(msg.delayMillis)
+                tvStatus.text = "آنلاین"
+
+                messageList.add(msg)
+                adapter.notifyItemInserted(messageList.size - 1)
+                recyclerView.smoothScrollToPosition(messageList.size - 1)
             }
-        } else {
-            // حالت سازگاری اگر تک پیامی ذخیره شده باشد
-            val sender = node.optString("sender", "ناشناس")
-            val text = node.optString("text", "")
-            if (text.isNotEmpty()) {
-                typingIndicator.visibility = View.VISIBLE
-                handler.postDelayed({
-                    typingIndicator.visibility = View.GONE
-                    addMessage(sender, text, false)
-                    showChoices(node)
-                }, 1000)
-            } else {
-                showChoices(node)
-            }
+
+            showChoices(node.choices)
         }
     }
 
-    private fun displayNodeMessages(msgsArray: org.json.JSONArray, index: Int, onComplete: () -> Unit) {
-        if (index >= msgsArray.length()) {
-            typingIndicator.visibility = View.GONE
-            onComplete()
+    private fun showChoices(choices: List<ChoiceItem>) {
+        if (choices.isEmpty()) {
+            tvStatus.text = "پایان فصل"
             return
         }
 
-        val msgObj = msgsArray.getJSONObject(index)
-        val sender = msgObj.optString("sender", "ناشناس")
-        val text = msgObj.optString("text", "")
-        val delay = msgObj.optLong("delayMillis", 1200L)
-
-        typingIndicator.visibility = View.VISIBLE
-
-        handler.postDelayed({
-            typingIndicator.visibility = View.GONE
-            addMessage(sender, text, false)
-            displayNodeMessages(msgsArray, index + 1, onComplete)
-        }, delay)
-    }
-
-    private fun showChoices(node: JSONObject) {
-        val choices = node.optJSONArray("choices")
-        if (choices == null || choices.length() == 0) return
-
         choicesContainer.removeAllViews()
-        for (i in 0 until choices.length()) {
-            val choiceObj = choices.getJSONObject(i)
-            val choiceText = choiceObj.optString("text")
-            val targetNode = choiceObj.optString("nextNodeId", choiceObj.optString("target", ""))
+        for (choice in choices) {
+            val button = Button(this).apply {
+                text = choice.text
+                setBackgroundResource(R.drawable.bg_choice_button)
+                setTextColor(resources.getColor(R.color.text_choice, theme))
+                setOnClickListener {
+                    // ارسال پاسخ کاربر به صورت پیام سمت راست
+                    val userMsg = MessageItem(
+                        id = System.currentTimeMillis().toString(),
+                        text = choice.text,
+                        isIncoming = false,
+                        delayMillis = 0
+                    )
+                    messageList.add(userMsg)
+                    adapter.notifyItemInserted(messageList.size - 1)
+                    recyclerView.smoothScrollToPosition(messageList.size - 1)
 
-            val btn = Button(this)
-            btn.text = choiceText
-            btn.setTextColor(ContextCompat.getColor(this, R.color.text_choice))
-            btn.setBackgroundResource(R.drawable.bg_choice_button)
-            btn.setOnClickListener {
-                onUserChoice(choiceText, targetNode)
+                    playNode(choice.targetNodeId)
+                }
             }
-
-            val lp = LinearLayout.LayoutParams(
+            val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.setMargins(0, 10, 0, 10)
-            choicesContainer.addView(btn, lp)
+            ).apply {
+                setMargins(0, 8, 0, 8)
+            }
+            button.layoutParams = params
+            choicesContainer.addView(button)
         }
         choicesContainer.visibility = View.VISIBLE
-    }
-
-    private fun onUserChoice(choiceText: String, targetNodeId: String) {
-        addMessage("شما", choiceText, true)
-        choicesContainer.visibility = View.GONE
-
-        if (targetNodeId.isNotEmpty()) {
-            playNode(targetNodeId)
-        }
-    }
-
-    private fun addMessage(sender: String, text: String, isUser: Boolean) {
-        messagesList.add(ChatMessage(senderName = sender, messageText = text, isUser = isUser))
-        adapter.notifyItemInserted(messagesList.size - 1)
-        rvMessages.scrollToPosition(messagesList.size - 1)
     }
 }
