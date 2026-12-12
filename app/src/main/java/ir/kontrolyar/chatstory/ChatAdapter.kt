@@ -41,16 +41,23 @@ class ChatAdapter(private val messages: List<MessageItem>) :
     override fun getItemCount(): Int = messages.size
 
     class IncomingViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvMessage: TextView = itemView.findViewById(R.id.tvMessageIncoming)
+        // جستجوی ایمن تکست‌ویو پیام: هم آیدی tvMessage و هم آیدی‌های احتمالی دیگر را پیدا می‌کند
+        private val tvMessage: TextView? = itemView.findViewById(R.id.tvMessageIncoming) 
+            ?: itemView.findViewById(R.id.tvMessage)
+            ?: (itemView as? TextView)
+
         fun bind(message: MessageItem) {
-            tvMessage.text = message.text
+            tvMessage?.text = message.text
         }
     }
 
     class OutgoingViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvMessage: TextView = itemView.findViewById(R.id.tvMessageOutgoing)
+        private val tvMessage: TextView? = itemView.findViewById(R.id.tvMessageOutgoing)
+            ?: itemView.findViewById(R.id.tvMessage)
+            ?: (itemView as? TextView)
+
         fun bind(message: MessageItem) {
-            tvMessage.text = message.text
+            tvMessage?.text = message.text
         }
     }
 }
