@@ -16,7 +16,7 @@ class ChatAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (messages[position].sender.equals("user", ignoreCase = true)) {
+        return if (messages[position].isUser) {
             VIEW_TYPE_USER
         } else {
             VIEW_TYPE_OTHER
@@ -62,7 +62,7 @@ class ChatAdapter(
         private val binding: ItemMessageIncomingBinding
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(message: ChatMessage) {
-            binding.tvSenderName.text = message.sender
+            binding.tvSenderName.text = message.senderName
             binding.tvMessageText.text = message.messageText
         }
     }
