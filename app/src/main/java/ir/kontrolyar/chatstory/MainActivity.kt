@@ -1,55 +1,106 @@
 package ir.kontrolyar.chatstory
 
-import android.view.LayoutInflater
+import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
+import android.widget.Button
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
 import ir.kontrolyar.chatstory.R
+import ir.kontrolyar.chatstory.databinding.ActivityMainBinding
 
-class ChatAdapter(private val messages: List<ChatMessage>) :
-    RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class MainActivity : AppCompatActivity() {
 
-    companion object {
-        private const val VIEW_TYPE_USER = 1
-        private const val VIEW_TYPE_OTHER = 2
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var chatAdapter: ChatAdapter
+    private val messageList = mutableListOf<ChatMessage>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.tvHeaderTitle.text = "ناشناس"
+        binding.tvHeaderStatus.text = "آنلاین"
+
+        chatAdapter = ChatAdapter(messageList)
+        binding.rvMessages.layoutManager = LinearLayoutManager(this)
+        binding.rvMessages.adapter = chatAdapter
+
+        binding.btnSend.setOnClickListener {
+            val text = binding.editTextMessage.text.toString().trim()
+            if (text.isNotEmpty()) {
+                addUserMessage(text)
+                binding.editTextMessage.setText("")
+            }
+        }
+
+        startStory()
     }
 
-    override fun getItemViewType(position: Int): Int =
-        if (messages[position].isUser) VIEW_TYPE_USER else VIEW_TYPE_OTHER
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == VIEW_TYPE_USER) {
-            UserViewHolder(inflater.inflate(R.layout.item_message_outgoing, parent, false))
-        } else {
-            OtherViewHolder(inflater.inflate(R.layout.item_message_incoming, parent, false))
-        }
+    private fun startStory() {
+        addIncomingMessage("سلام... کسی اونجا هست؟ من گیر افتادم.")
+        showChoices("تو کی هستی؟", "کجا گیر افتادی؟")
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val message = messages[position]
-        when (holder) {
-            is UserViewHolder -> holder.bind(message)
-            is OtherViewHolder -> holder.bind(message)
-        }
+    private fun addIncomingMessage(text: String) {
+        val message = ChatMessage(
+            id = System.currentTimeMillis().toString(),
+            senderName = "ناشناس",
+            messageText = text,
+            timestamp = "هم‌اکنون",
+            isUser = false,
+            avatarResId = R.drawable.ic_avatar
+        )
+        messageList.add(message)
+        chatAdapter.notifyItemInserted(messageList.size - 1)
+        binding.rvMessages.scrollToPosition(messageList.size - 1)
     }
 
-    override fun getItemCount(): Int = messages.size
-
-    class UserViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val textMessage: TextView = itemView.findViewById(R.id.tvMessageText)
-        fun bind(message: ChatMessage) {
-            textMessage.text = message.messageText
-        }
+    private fun addUserMessage(text: String) {
+        val message = ChatMessage(
+            id = System.currentTimeMillis().toString(),
+            senderName = "من",
+            messageText = text,
+            timestamp = "هم‌اکنون",
+            isUser = true,
+            avatarResId = 0
+        )
+        messageList.add(message)
+        chatAdapter.notifyItemInserted(messageList.size - 1)
+        binding.rvMessages.scrollToPosition(messageList.size - 1)
     }
 
-    class OtherViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val textSender: TextView = itemView.findViewById(R.id.tvSenderName)
-        private val textMessage: TextView = itemView.findViewById(R.id.tvMessageText)
-        fun bind(message: ChatMessage) {
-            textSender.text = message.senderName
-            textMessage.text = message.messageText
+    private fun showChoices(choice1: String, choice2: String) {
+        binding.choicesContainer.removeAllViews()
+        binding.choicesContainer.visibility = View.VISIBLE
+
+        val btn1 = Button(this).apply {
+            text = choice1
+            setBackgroundResource(R.drawable.bg_choice_button)
+            setTextColor(getColor(android.R.color.white))
+            setOnClickListener {
+                binding.choicesContainer.visibility = View.GONE
+                addUserMessage(choice1)
+                binding.root.postDelayed({
+                    addIncomingMessage("وقت نداریم توضیح بدم، فقط کمکم کن از این در خارج شم!")
+                }, 1000)
+            }
         }
+
+        val btn2 = Button(this).apply {
+            text = choice2
+            setBackgroundResource(R.drawable.bg_choice_button)
+            setTextColor(getColor(android.R.color.white))
+            setOnClickListener {
+                binding.choicesContainer.visibility = View.GONE
+                addUserMessage(choice2)
+                binding.root.postDelayed({
+                    addIncomingMessage("توی زیرزمین یه ساختمون متروکه... صداهایی دارم می‌شنوم!")
+                }, 1000)
+            }
+        }
+
+        binding.choicesContainer.addView(btn1)
+        binding.choicesContainer.addView(btn2)
     }
 }
