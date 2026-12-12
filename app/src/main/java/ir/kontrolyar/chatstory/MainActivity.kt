@@ -17,6 +17,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import ir.kontrolyar.chatstory.R
+import ir.kontrolyar.chatstory.StoryGraph
+import ir.kontrolyar.chatstory.Choice
+import ir.kontrolyar.chatstory.MessageItem
 
 class MainActivity : AppCompatActivity() {
 
@@ -52,11 +56,12 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val json = assets.open("story.json").bufferedReader().use { it.readText() }
-                storyGraph = Gson().fromJson(json, StoryGraph::class.java)
+                val parsedGraph = Gson().fromJson(json, StoryGraph::class.java)
+                storyGraph = parsedGraph
 
-                storyGraph?.let { graph ->
-                    tvContactName.text = graph.title ?: "ناشناس"
-                    val startId = graph.startNodeId ?: graph.nodes.keys.firstOrNull() ?: "start"
+                if (parsedGraph != null) {
+                    tvContactName.text = parsedGraph.title ?: "ناشناس"
+                    val startId = parsedGraph.startNodeId ?: parsedGraph.nodes.keys.firstOrNull() ?: "start"
                     playNode(startId)
                 }
             } catch (e: Exception) {
@@ -67,7 +72,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun playNode(nodeId: String) {
-        val node = storyGraph?.nodes?.get(nodeId)
+        val currentGraph = storyGraph ?: return
+        val node = currentGraph.nodes[nodeId]
         if (node == null) {
             tvStatus.text = "پایان فصل"
             choicesContainer.removeAllViews()
@@ -75,7 +81,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // پنهان کردن و خالی کردن فوری دکمه‌ها
+        // پنهان کردن دکمه‌های قبلی
         choicesContainer.removeAllViews()
         choicesContainer.visibility = View.GONE
 
@@ -83,11 +89,12 @@ class MainActivity : AppCompatActivity() {
             for (msg in node.messages) {
                 if (msg.isIncoming) {
                     tvStatus.text = "در حال نوشتن..."
-                    val delayTime = (msg.text.length * 35L).coerceIn(1000L, 2200L)
-                    delay(delayTime)
+                    val calculatedDelay: Long = (msg.text.length * 35L).coerceIn(1000L, 2200L)
+                    delay(calculatedDelay)
                     triggerVibration()
                 } else {
-                    delay(400L)
+                    val userDelay: Long = 400L
+                    delay(userDelay)
                 }
 
                 messages.add(MessageItem(msg.text, msg.isIncoming))
@@ -95,12 +102,13 @@ class MainActivity : AppCompatActivity() {
                 rvMessages.smoothScrollToPosition(messages.size - 1)
             }
 
-            if (node.choices.isNullOrEmpty()) {
+            if (node.choices.isEmpty()) {
                 tvStatus.text = "پایان داستان"
                 showRestartButton()
             } else {
                 tvStatus.text = "آنلاین"
-                delay(300L)
+                val waitBeforeChoice: Long = 300L
+                delay(waitBeforeChoice)
                 showChoices(node.choices)
             }
         }
@@ -125,16 +133,13 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = params
 
                 setOnClickListener {
-                    // غیرفعال کردن کلیک مجدد
                     choicesContainer.removeAllViews()
                     choicesContainer.visibility = View.GONE
 
-                    // اضافه شدن پیام انتخابی کاربر به چت
                     messages.add(MessageItem(choice.text, isIncoming = false))
                     chatAdapter.notifyItemInserted(messages.size - 1)
                     rvMessages.smoothScrollToPosition(messages.size - 1)
 
-                    // اجرای گره بعدی سناریو
                     playNode(choice.nextNodeId)
                 }
             }
@@ -174,12 +179,12 @@ class MainActivity : AppCompatActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val vibratorManager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
                 vibratorManager?.defaultVibrator?.vibrate(
-                    VibrationEffect.createOneShot(45, VibrationEffect.DEFAULT_AMPLITUDE)
+                    VibrationEffect.createOneShot(45L, VibrationEffect.DEFAULT_AMPLITUDE)
                 )
             } else {
                 @Suppress("DEPRECATION")
                 val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                vibrator?.vibrate(45)
+                vibrator?.vibrate(45L)
             }
         } catch (_: Exception) {}
     }
