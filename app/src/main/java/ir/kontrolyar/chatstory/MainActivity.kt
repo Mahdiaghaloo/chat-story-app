@@ -16,10 +16,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import ir.kontrolyar.chatstory.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-// مدل‌های داده به صورت اختصاصی داخل اکتیویتی تا هیچ خطای Unresolved پیش نیاید
 data class StoryRoot(
     @SerializedName("title") val title: String? = null,
     @SerializedName("startNodeId") val startNodeId: String? = null,
@@ -47,10 +47,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rvMessages: RecyclerView
     private lateinit var choicesContainer: LinearLayout
-    private lateinit var tvStatus: TextView
-    private lateinit var tvContactName: TextView
+    private lateinit var tvHeaderStatus: TextView
+    private lateinit var tvHeaderTitle: TextView
 
-    private val messages = mutableListOf<MessageItem>()
+    private val messages = mutableListOf<ChatMessage>()
     private lateinit var chatAdapter: ChatAdapter
 
     private var storyData: StoryRoot? = null
@@ -61,8 +61,8 @@ class MainActivity : AppCompatActivity() {
 
         rvMessages = findViewById(R.id.rvMessages)
         choicesContainer = findViewById(R.id.choicesContainer)
-        tvStatus = findViewById(R.id.tvStatus)
-        tvContactName = findViewById(R.id.tvContactName)
+        tvHeaderStatus = findViewById(R.id.tvHeaderStatus)
+        tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
 
         chatAdapter = ChatAdapter(messages)
         rvMessages.layoutManager = LinearLayoutManager(this).apply {
@@ -80,13 +80,13 @@ class MainActivity : AppCompatActivity() {
                 storyData = Gson().fromJson(json, StoryRoot::class.java)
 
                 storyData?.let { data ->
-                    tvContactName.text = data.title ?: "ناشناس"
+                    tvHeaderTitle.text = data.title ?: "ناشناس"
                     val startId = data.startNodeId ?: data.nodes.keys.firstOrNull() ?: "start"
                     playNode(startId)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                tvStatus.text = "خطا در بارگذاری داستان"
+                tvHeaderStatus.text = "خطا در بارگذاری داستان"
             }
         }
     }
@@ -95,20 +95,19 @@ class MainActivity : AppCompatActivity() {
         val root = storyData ?: return
         val node = root.nodes[nodeId]
         if (node == null) {
-            tvStatus.text = "پایان فصل"
+            tvHeaderStatus.text = "پایان فصل"
             choicesContainer.removeAllViews()
             choicesContainer.visibility = View.GONE
             return
         }
 
-        // مخفی‌سازی و خالی کردن دکمه‌ها در حین ارسال پیام
         choicesContainer.removeAllViews()
         choicesContainer.visibility = View.GONE
 
         lifecycleScope.launch {
             for (msg in node.messages) {
                 if (msg.isIncoming) {
-                    tvStatus.text = "در حال نوشتن..."
+                    tvHeaderStatus.text = "در حال نوشتن..."
                     val calculatedDelay: Long = (msg.text.length * 35L).coerceIn(1000L, 2200L)
                     delay(calculatedDelay)
                     triggerVibration()
@@ -117,16 +116,24 @@ class MainActivity : AppCompatActivity() {
                     delay(userDelay)
                 }
 
-                messages.add(MessageItem(msg.text, msg.isIncoming))
+                messages.add(
+                    ChatMessage(
+                        id = System.currentTimeMillis().toString(),
+                        senderName = if (msg.isIncoming) (msg.sender ?: "ناشناس") else "من",
+                        messageText = msg.text,
+                        timestamp = "",
+                        isUser = !msg.isIncoming
+                    )
+                )
                 chatAdapter.notifyItemInserted(messages.size - 1)
                 rvMessages.smoothScrollToPosition(messages.size - 1)
             }
 
             if (node.choices.isEmpty()) {
-                tvStatus.text = "پایان داستان"
+                tvHeaderStatus.text = "پایان داستان"
                 showRestartButton()
             } else {
-                tvStatus.text = "آنلاین"
+                tvHeaderStatus.text = "آنلاین"
                 val waitBeforeChoice: Long = 300L
                 delay(waitBeforeChoice)
                 showChoices(node.choices)
@@ -156,7 +163,15 @@ class MainActivity : AppCompatActivity() {
                     choicesContainer.removeAllViews()
                     choicesContainer.visibility = View.GONE
 
-                    messages.add(MessageItem(choice.text, isIncoming = false))
+                    messages.add(
+                        ChatMessage(
+                            id = System.currentTimeMillis().toString(),
+                            senderName = "من",
+                            messageText = choice.text,
+                            timestamp = "",
+                            isUser = true
+                        )
+                    )
                     chatAdapter.notifyItemInserted(messages.size - 1)
                     rvMessages.smoothScrollToPosition(messages.size - 1)
 
