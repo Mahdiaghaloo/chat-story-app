@@ -46,30 +46,39 @@ class ChatAdapter(
     override fun getItemCount(): Int = messages.size
 
     inner class OutgoingViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvMessage: TextView? by lazy {
-            val resId = itemView.context.resources.getIdentifier("tvMessageText", "id", itemView.context.packageName)
-            if (resId != 0) itemView.findViewById(resId) else null
-        }
+        // پیدا کردن تمام TextViewهای داخل حباب
+        private val textViews: List<TextView> = findTextViews(itemView)
 
         fun bind(message: ChatMessage) {
-            tvMessage?.text = message.messageText
+            // در حباب ارسالی، آخرین TextView دقیقاً همان متن پیام است
+            textViews.lastOrNull()?.text = message.messageText
         }
     }
 
     inner class IncomingViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvSender: TextView? by lazy {
-            val resId = itemView.context.resources.getIdentifier("tvSenderName", "id", itemView.context.packageName)
-            if (resId != 0) itemView.findViewById(resId) else null
-        }
-
-        private val tvMessage: TextView? by lazy {
-            val resId = itemView.context.resources.getIdentifier("tvMessageText", "id", itemView.context.packageName)
-            if (resId != 0) itemView.findViewById(resId) else null
-        }
+        private val textViews: List<TextView> = findTextViews(itemView)
 
         fun bind(message: ChatMessage) {
-            tvSender?.text = message.senderName
-            tvMessage?.text = message.messageText
+            if (textViews.size >= 2) {
+                // اگر دو تا تیتر بود: اولی نام فرستنده، دومی متن پیام
+                textViews[0].text = message.senderName
+                textViews[1].text = message.messageText
+            } else {
+                // اگر فقط یکی بود، متن پیام را ست کن
+                textViews.lastOrNull()?.text = message.messageText
+            }
         }
+    }
+
+    private fun findTextViews(root: View): List<TextView> {
+        val list = mutableListOf<TextView>()
+        if (root is TextView) {
+            list.add(root)
+        } else if (root is ViewGroup) {
+            for (i in 0 until root.childCount) {
+                list.addAll(findTextViews(root.getChildAt(i)))
+            }
+        }
+        return list
     }
 }
