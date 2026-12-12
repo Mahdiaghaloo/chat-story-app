@@ -2,6 +2,7 @@ package ir.kontrolyar.chatstory
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import ir.kontrolyar.chatstory.databinding.ItemMessageIncomingBinding
 import ir.kontrolyar.chatstory.databinding.ItemMessageOutgoingBinding
@@ -51,19 +52,24 @@ class ChatAdapter(
     }
 
     class UserMessageViewHolder(
-        private val binding: ItemMessageOutgoingBinding
+        binding: ItemMessageOutgoingBinding
     ) : RecyclerView.ViewHolder(binding.root) {
+        private val tvMessageText: TextView = itemView.findViewById(R.id.tvMessageText)
+
         fun bind(message: ChatMessage) {
-            binding.tvMessageText.text = message.messageText
+            tvMessageText.text = message.messageText
         }
     }
 
     class OtherMessageViewHolder(
-        private val binding: ItemMessageIncomingBinding
+        binding: ItemMessageIncomingBinding
     ) : RecyclerView.ViewHolder(binding.root) {
+        private val tvSenderName: TextView = itemView.findViewById(R.id.tvSenderName)
+        private val tvMessageText: TextView = itemView.findViewById(R.id.tvMessageText)
+
         fun bind(message: ChatMessage) {
-            binding.tvSenderName.text = message.senderName
-            binding.tvMessageText.text = message.messageText
+            tvSenderName.text = message.senderName
+            tvMessageText.text = message.messageText
         }
     }
 }
