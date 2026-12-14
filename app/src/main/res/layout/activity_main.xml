@@ -5,75 +5,76 @@
     android:orientation="vertical"
     android:background="#121212">
 
-    <!-- Top Bar -->
+    <!-- نوار بالای صفحه (هدر چت) -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="#1F1F1F"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:orientation="horizontal">
+        android:padding="12dp"
+        android:background="#1F1F1F">
+
+        <TextView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="👤"
+            android:textSize="22sp"
+            android:background="#333333" />
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
 
             <TextView
-                android:id="@+id/tvContactName"
+                android:id="@+id/tvHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ناشناس"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:textSize="17sp" />
 
             <TextView
-                android:id="@+id/tvStatus"
+                android:id="@+id/tvHeaderStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="آنلاین"
                 android:textColor="#4CAF50"
                 android:textSize="12sp" />
         </LinearLayout>
-
-        <ImageView
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:src="@drawable/ic_avatar" />
     </LinearLayout>
 
-    <!-- Chat Messages List -->
+    <!-- لیست پیام‌ها -->
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvMessages"
+        android:id="@+id/recyclerViewChat"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false"
-        android:paddingVertical="12dp" />
+        android:padding="8dp"
+        android:clipToPadding="false" />
 
-    <!-- Typing Indicator -->
+    <!-- وضعیت تایپ کردن ناشناس -->
     <TextView
-        android:id="@+id/tvTyping"
+        android:id="@+id/tvTypingStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="6dp"
         android:text="در حال نوشتن..."
-        android:textColor="#888888"
-        android:textSize="13sp"
-        android:textStyle="italic"
+        android:textColor="#AAAAAA"
+        android:textSize="12sp"
         android:visibility="gone" />
 
-    <!-- Choices Container (جایگزین باکس تایپ) -->
+    <!-- ظرف دکمه‌های پاسخ/انتخاب -->
     <LinearLayout
         android:id="@+id/choicesContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#1A1A1A"
         android:orientation="vertical"
-        android:padding="12dp"
-        android:visibility="gone" />
+        android:padding="10dp"
+        android:background="#1E1E1E" />
 
 </LinearLayout>
