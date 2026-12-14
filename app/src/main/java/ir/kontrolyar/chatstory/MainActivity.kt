@@ -11,182 +11,158 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var rvMessages: RecyclerView
-    private lateinit var tvTyping: TextView
+    private lateinit var recyclerView: RecyclerView
     private lateinit var choicesContainer: LinearLayout
+    private lateinit var tvTypingStatus: TextView
     private lateinit var adapter: ChatAdapter
-    private val messages = mutableListOf<ChatMessage>()
-    private val mainHandler = Handler(Looper.getMainLooper())
-
-    private var storyNodes = mutableMapOf<String, StoryNode>()
-    private var currentNodeId = "start"
+    private val messageList = mutableListOf<ChatMessage>()
+    private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        rvMessages = findViewById(R.id.rvMessages)
-        tvTyping = findViewById(R.id.tvTyping)
+        recyclerView = findViewById(R.id.recyclerViewChat)
         choicesContainer = findViewById(R.id.choicesContainer)
+        tvTypingStatus = findViewById(R.id.tvTypingStatus)
 
-        adapter = ChatAdapter(messages)
+        adapter = ChatAdapter(messageList)
         val layoutManager = LinearLayoutManager(this)
         layoutManager.stackFromEnd = true
-        rvMessages.layoutManager = layoutManager
-        rvMessages.adapter = adapter
+        recyclerView.layoutManager = layoutManager
+        recyclerView.adapter = adapter
 
-        loadStory()
-        playNode(currentNodeId)
+        // شروع مرحله اول داستان
+        startNode("start")
     }
 
-    private fun loadStory() {
-        try {
-            val jsonString = assets.open("story.json").bufferedReader().use { it.readText() }
-            val root = JSONObject(jsonString)
-            val nodesArray = root.getJSONArray("nodes")
+    private fun addMessage(sender: String, text: String, isOutgoing: Boolean) {
+        messageList.add(ChatMessage(sender, text, isOutgoing))
+        adapter.notifyItemInserted(messageList.size - 1)
+        recyclerView.scrollToPosition(messageList.size - 1)
+    }
 
-            for (i in 0 until nodesArray.length()) {
-                val nodeObj = nodesArray.getJSONObject(i)
-                val id = nodeObj.getString("id")
+    private fun startNode(nodeId: String) {
+        choicesContainer.removeAllViews()
 
-                val msgsList = mutableListOf<StoryMessage>()
-                val msgsArray = nodeObj.getJSONArray("messages")
-                for (j in 0 until msgsArray.length()) {
-                    val m = msgsArray.getJSONObject(j)
-                    val sender = m.optString("sender", "incoming")
-                    val isOutgoing = sender == "outgoing" || sender == "user"
-                    val senderName = if (isOutgoing) "شما" else "ناشناس"
-                    val text = if (m.has("text")) m.getString("text") else m.optString("messageText", "")
-                    val delay = if (m.has("delay")) m.getLong("delay") else m.optLong("delayMillis", 1500L)
+        when (nodeId) {
+            "start" -> {
+                tvTypingStatus.visibility = View.VISIBLE
+                handler.postDelayed({
+                    tvTypingStatus.visibility = View.GONE
+                    addMessage("ناشناس", "سلام... کسی اونجا هست؟", false)
 
-                    msgsList.add(
-                        StoryMessage(
-                            senderName = senderName,
-                            messageText = text,
-                            isOutgoing = isOutgoing,
-                            delayMillis = delay
-                        )
-                    )
-                }
-
-                val choicesList = mutableListOf<StoryChoice>()
-                if (nodeObj.has("choices")) {
-                    val chArray = nodeObj.getJSONArray("choices")
-                    for (k in 0 until chArray.length()) {
-                        val c = chArray.getJSONObject(k)
-                        choicesList.add(
-                            StoryChoice(
-                                text = c.getString("text"),
-                                nextNodeId = c.getString("nextNodeId")
+                    handler.postDelayed({
+                        addMessage("ناشناس", "خواهش می‌کنم جواب بده، به کمکت نیاز دارم!", false)
+                        showChoices(
+                            listOf(
+                                Choice("شما کی هستید؟ شماره منو از کجا آوردید؟", "who_are_you"),
+                                Choice("اشتباه گرفتید، مزاحم نشید.", "wrong_number")
                             )
                         )
-                    }
-                }
-
-                storyNodes[id] = StoryNode(id, msgsList, choicesList)
+                    }, 1200)
+                }, 1000)
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
+
+            "who_are_you" -> {
+                tvTypingStatus.visibility = View.VISIBLE
+                handler.postDelayed({
+                    tvTypingStatus.visibility = View.GONE
+                    addMessage("ناشناس", "اسمم آرشه... من توی زیرزمین یه عمارت متروکه گیر افتادم.", false)
+
+                    handler.postDelayed({
+                        addMessage("ناشناس", "صدای پای یکی میاد که داره از پله‌ها میاد پایین... چی‌کار کنم؟!", false)
+                        showChoices(
+                            listOf(
+                                Choice("پشت اون جعبه‌های قدیمی قایم شو!", "hide"),
+                                Choice("یه وسیله سنگین بردار و پشت در بایست!", "fight")
+                            )
+                        )
+                    }, 1200)
+                }, 1000)
+            }
+
+            "wrong_number" -> {
+                tvTypingStatus.visibility = View.VISIBLE
+                handler.postDelayed({
+                    tvTypingStatus.visibility = View.GONE
+                    addMessage("ناشناس", "قطع نکن لطفاً! تنها شماره‌ای که تونستم بگیرم همین بود...", false)
+                    addMessage("ناشناس", "در قفله و هوا داره تموم میشه!", false)
+                    showChoices(
+                        listOf(
+                            Choice("خیلی خب آروم باش، بگو کجایی؟", "who_are_you")
+                        )
+                    )
+                }, 1000)
+            }
+
+            "hide" -> {
+                tvTypingStatus.visibility = View.VISIBLE
+                handler.postDelayed({
+                    tvTypingStatus.visibility = View.GONE
+                    addMessage("ناشناس", "قایم شدم... یه نفر با چراغ‌قوه رد شد ولی منو ندید!", false)
+                    addMessage("ناشناس", "روی دیوار یه دریچه کوچیک دیدم.", false)
+                    showChoices(
+                        listOf(
+                            Choice("سعی کن بازش کنی و فرار کنی (پایان موقت قسمت اول)", "end")
+                        )
+                    )
+                }, 1500)
+            }
+
+            "fight" -> {
+                tvTypingStatus.visibility = View.VISIBLE
+                handler.postDelayed({
+                    tvTypingStatus.visibility = View.GONE
+                    addMessage("ناشناس", "یه لوله آهنی برداشتم... در باز شد!", false)
+                    addMessage("ناشناس", "ادامه دارد در نسخه بعد...", false)
+                    showChoices(
+                        listOf(
+                            Choice("شروع مجدد داستان", "start")
+                        )
+                    )
+                }, 1500)
+            }
+
+            "end" -> {
+                tvTypingStatus.visibility = View.VISIBLE
+                handler.postDelayed({
+                    tvTypingStatus.visibility = View.GONE
+                    addMessage("ناشناس", "ممنون که نجاتم دادی! فعلاً در امانم...", false)
+                    showChoices(
+                        listOf(
+                            Choice("شروع دوباره بازی", "start")
+                        )
+                    )
+                }, 1000)
+            }
         }
     }
 
-    private fun playNode(nodeId: String) {
-        val node = storyNodes[nodeId] ?: return
-        currentNodeId = nodeId
-        choicesContainer.visibility = View.GONE
+    private fun showChoices(choices: List<Choice>) {
         choicesContainer.removeAllViews()
-
-        playMessagesSequentially(node.messages, 0) {
-            showChoices(node.choices)
-        }
-    }
-
-    private fun playMessagesSequentially(
-        msgs: List<StoryMessage>,
-        index: Int,
-        onFinished: () -> Unit
-    ) {
-        if (index >= msgs.size) {
-            tvTyping.visibility = View.GONE
-            onFinished()
-            return
-        }
-
-        val msg = msgs[index]
-        if (!msg.isOutgoing) {
-            tvTyping.visibility = View.VISIBLE
-            rvMessages.smoothScrollToPosition(adapter.itemCount)
-        }
-
-        mainHandler.postDelayed({
-            tvTyping.visibility = View.GONE
-            messages.add(
-                ChatMessage(
-                    senderName = msg.senderName,
-                    messageText = msg.messageText,
-                    isOutgoing = msg.isOutgoing
-                )
-            )
-            adapter.notifyItemInserted(messages.size - 1)
-            rvMessages.smoothScrollToPosition(messages.size - 1)
-
-            playMessagesSequentially(msgs, index + 1, onFinished)
-        }, msg.delayMillis)
-    }
-
-    private fun showChoices(choices: List<StoryChoice>) {
-        if (choices.isEmpty()) {
-            choicesContainer.visibility = View.GONE
-            return
-        }
-
-        choicesContainer.removeAllViews()
-        choicesContainer.visibility = View.VISIBLE
-
         for (choice in choices) {
             val btn = Button(this).apply {
                 text = choice.text
                 setTextColor(Color.WHITE)
-                setBackgroundResource(R.drawable.bg_choice_button)
+                setBackgroundColor(Color.parseColor("#333333"))
+                textSize = 14f
                 val params = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
-                params.setMargins(0, 10, 0, 10)
+                params.setMargins(0, 8, 0, 8)
                 layoutParams = params
-                isAllCaps = false
-                textSize = 15f
 
                 setOnClickListener {
-                    choicesContainer.visibility = View.GONE
-                    
-                    // ارسال گزینه انتخابی به عنوان پیام کاربر در صفحه
-                    messages.add(
-                        ChatMessage(
-                            senderName = "شما",
-                            messageText = choice.text,
-                            isOutgoing = true
-                        )
-                    )
-                    adapter.notifyItemInserted(messages.size - 1)
-                    rvMessages.smoothScrollToPosition(messages.size - 1)
-
-                    // اجرای ادامه سناریو
-                    mainHandler.postDelayed({
-                        playNode(choice.nextNodeId)
-                    }, 800)
+                    addMessage("من", choice.text, true)
+                    startNode(choice.nextNodeId)
                 }
             }
             choicesContainer.addView(btn)
         }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        mainHandler.removeCallbacksAndMessages(null)
     }
 }
