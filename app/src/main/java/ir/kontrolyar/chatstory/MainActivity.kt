@@ -1,168 +1,172 @@
 package ir.kontrolyar.chatstory
 
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
-import ir.kontrolyar.chatstory.databinding.ActivityMainBinding
+import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
-    private lateinit var chatAdapter: ChatAdapter
-    private val messageList = mutableListOf<ChatMessage>()
-    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var rvMessages: RecyclerView
+    private lateinit var tvTyping: TextView
+    private lateinit var choicesContainer: LinearLayout
+    private lateinit var adapter: ChatAdapter
+    private val messages = mutableListOf<ChatMessage>()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
-    private var storyNodes = mapOf<String, StoryNode>()
-    private var currentAvatarRes = R.mipmap.ic_launcher
+    private var storyNodes = mutableMapOf<String, StoryNode>()
+    private var currentNodeId = "start"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(R.layout.activity_main)
 
-        chatAdapter = ChatAdapter(messageList)
-        binding.rvMessages.layoutManager = LinearLayoutManager(this).apply {
-            stackFromEnd = true
-        }
-        binding.rvMessages.adapter = chatAdapter
+        rvMessages = findViewById(R.id.rvMessages)
+        tvTyping = findViewById(R.id.tvTyping)
+        choicesContainer = findViewById(R.id.choicesContainer)
 
-        loadStoryFromJson()
+        adapter = ChatAdapter(messages)
+        val layoutManager = LinearLayoutManager(this)
+        layoutManager.stackFromEnd = true
+        rvMessages.layoutManager = layoutManager
+        rvMessages.adapter = adapter
+
+        loadStory()
+        playNode(currentNodeId)
     }
 
-    private fun loadStoryFromJson() {
+    private fun loadStory() {
         try {
             val jsonString = assets.open("story.json").bufferedReader().use { it.readText() }
-            val jsonObject = JSONObject(jsonString)
-            
-            val nodesArray = jsonObject.getJSONArray("nodes")
-            val mutableMap = mutableMapOf<String, StoryNode>()
+            val root = JSONObject(jsonString)
+            val nodesArray = root.getJSONArray("nodes")
 
             for (i in 0 until nodesArray.length()) {
                 val nodeObj = nodesArray.getJSONObject(i)
                 val id = nodeObj.getString("id")
 
+                val msgsList = mutableListOf<StoryMessage>()
                 val msgsArray = nodeObj.getJSONArray("messages")
-                val messages = mutableListOf<StoryMessage>()
                 for (j in 0 until msgsArray.length()) {
-                    val mObj = msgsArray.getJSONObject(j)
-                    messages.add(
+                    val m = msgsArray.getJSONObject(j)
+                    msgsList.add(
                         StoryMessage(
-                            sender = mObj.getString("sender"),
-                            senderName = mObj.optString("senderName", "ناشناس"),
-                            text = mObj.getString("text"),
-                            delayMillis = mObj.optLong("delayMillis", 500)
+                            sender = m.getString("sender"),
+                            text = m.getString("text"),
+                            delay = m.optLong("delay", 1500L)
                         )
                     )
                 }
 
-                val choices = mutableListOf<StoryChoice>()
+                val choicesList = mutableListOf<StoryChoice>()
                 if (nodeObj.has("choices")) {
-                    val choicesArray = nodeObj.getJSONArray("choices")
-                    for (k in 0 until choicesArray.length()) {
-                        val cObj = choicesArray.getJSONObject(k)
-                        choices.add(
+                    val chArray = nodeObj.getJSONArray("choices")
+                    for (k in 0 until chArray.length()) {
+                        val c = chArray.getJSONObject(k)
+                        choicesList.add(
                             StoryChoice(
-                                text = cObj.getString("text"),
-                                nextNodeId = cObj.getString("nextNodeId")
+                                text = c.getString("text"),
+                                nextNodeId = c.getString("nextNodeId")
                             )
                         )
                     }
                 }
 
-                mutableMap[id] = StoryNode(id, messages, if (choices.isNotEmpty()) choices else emptyList())
+                storyNodes[id] = StoryNode(id, msgsList, choicesList)
             }
-
-            storyNodes = mutableMap
-            val startId = jsonObject.optString("startNodeId", "node_1")
-            navigateToNode(startId)
-
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    private fun navigateToNode(nodeId: String) {
+    private fun playNode(nodeId: String) {
         val node = storyNodes[nodeId] ?: return
-        binding.choicesContainer.removeAllViews()
+        currentNodeId = nodeId
+        choicesContainer.visibility = View.GONE
+        choicesContainer.removeAllViews()
 
-        playMessages(node.messages, 0) {
+        playMessagesSequentially(node.messages, 0) {
             showChoices(node.choices)
         }
     }
 
-    private fun playMessages(messages: List<StoryMessage>, index: Int, onComplete: () -> Unit) {
-        if (index >= messages.size) {
-            onComplete()
-            invokeTyping(false)
+    private fun playMessagesSequentially(
+        msgs: List<StoryMessage>,
+        index: Int,
+        onFinished: () -> Unit
+    ) {
+        if (index >= msgs.size) {
+            tvTyping.visibility = View.GONE
+            onFinished()
             return
         }
 
-        val msg = messages[index]
-        invokeTyping(true, msg.senderName)
+        val msg = msgs[index]
+        if (msg.sender == "incoming") {
+            tvTyping.visibility = View.VISIBLE
+            rvMessages.smoothScrollToPosition(adapter.itemCount)
+        }
 
-        val delay = if (index == 0) 500L else msg.delayMillis
+        mainHandler.postDelayed({
+            tvTyping.visibility = View.GONE
+            messages.add(ChatMessage(msg.text, msg.sender == "outgoing"))
+            adapter.notifyItemInserted(messages.size - 1)
+            rvMessages.smoothScrollToPosition(messages.size - 1)
 
-        handler.postDelayed({
-            invokeTyping(false)
-            val currentTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-            val isUserMsg = (msg.sender == "me")
-
-            messageList.add(
-                ChatMessage(
-                    id = System.currentTimeMillis().toString(),
-                    senderName = msg.senderName,
-                    messageText = msg.text,
-                    timestamp = currentTime,
-                    isUser = isUserMsg,
-                    avatarResId = if (!isUserMsg) currentAvatarRes else 0
-                )
-            )
-            chatAdapter.notifyItemInserted(messageList.lastIndex)
-            binding.rvMessages.smoothScrollToPosition(messageList.lastIndex)
-
-            playMessages(messages, index + 1, onComplete)
-        }, delay)
+            playMessagesSequentially(msgs, index + 1, onFinished)
+        }, msg.delay)
     }
 
-    private fun showChoices(choices: List<StoryChoice>?) {
-        binding.choicesContainer.removeAllViews()
-        if (choices.isNullOrEmpty()) return
+    private fun showChoices(choices: List<StoryChoice>) {
+        if (choices.isEmpty()) {
+            choicesContainer.visibility = View.GONE
+            return
+        }
+
+        choicesContainer.removeAllViews()
+        choicesContainer.visibility = View.VISIBLE
 
         for (choice in choices) {
-            val button = Button(this).apply {
+            val btn = Button(this).apply {
                 text = choice.text
+                setTextColor(Color.WHITE)
                 setBackgroundResource(R.drawable.bg_choice_button)
-                setTextColor(resources.getColor(android.R.color.white, theme))
-                setPadding(16, 12, 16, 12)
-                layoutParams = LinearLayout.LayoutParams(
+                val params = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    setMargins(0, 8, 0, 8)
-                }
+                )
+                params.setMargins(0, 8, 0, 8)
+                layoutParams = params
+                isAllCaps = false
+                textSize = 15f
+
                 setOnClickListener {
-                    binding.choicesContainer.removeAllViews()
-                    navigateToNode(choice.nextNodeId)
+                    choicesContainer.visibility = View.GONE
+                    // پیام انتخابی کاربر فرستاده میشه
+                    messages.add(ChatMessage(choice.text, true))
+                    adapter.notifyItemInserted(messages.size - 1)
+                    rvMessages.smoothScrollToPosition(messages.size - 1)
+
+                    // رفتن به مرحله بعدی داستان
+                    mainHandler.postDelayed({
+                        playNode(choice.nextNodeId)
+                    }, 800)
                 }
             }
-            binding.choicesContainer.addView(button)
+            choicesContainer.addView(btn)
         }
     }
 
-    private fun invokeTyping(isTyping: Boolean, senderName: String = "") {
-        if (isTyping) {
-            binding.typingIndicator.text = "$senderName در حال نوشتن..."
-            binding.typingIndicator.visibility = android.view.View.VISIBLE
-        } else {
-            binding.typingIndicator.visibility = android.view.View.GONE
-        }
+    override fun onDestroy() {
+        super.onDestroy()
+        mainHandler.removeCallbacksAndMessages(null)
     }
 }
