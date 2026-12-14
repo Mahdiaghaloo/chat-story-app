@@ -12,6 +12,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
+// مدل‌های مورد نیاز به صورت مستقیم همین‌جا تعریف شدند
+data class StoryChoice(val text: String, val nextNodeId: String)
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
@@ -59,8 +62,8 @@ class MainActivity : AppCompatActivity() {
                         addMessage("ناشناس", "خواهش می‌کنم جواب بده، به کمکت نیاز دارم!", false)
                         showChoices(
                             listOf(
-                                Choice("شما کی هستید؟ شماره منو از کجا آوردید؟", "who_are_you"),
-                                Choice("اشتباه گرفتید، مزاحم نشید.", "wrong_number")
+                                StoryChoice("شما کی هستید؟ شماره منو از کجا آوردید؟", "who_are_you"),
+                                StoryChoice("اشتباه گرفتید، مزاحم نشید.", "wrong_number")
                             )
                         )
                     }, 1200)
@@ -77,8 +80,8 @@ class MainActivity : AppCompatActivity() {
                         addMessage("ناشناس", "صدای پای یکی میاد که داره از پله‌ها میاد پایین... چی‌کار کنم؟!", false)
                         showChoices(
                             listOf(
-                                Choice("پشت اون جعبه‌های قدیمی قایم شو!", "hide"),
-                                Choice("یه وسیله سنگین بردار و پشت در بایست!", "fight")
+                                StoryChoice("پشت اون جعبه‌های قدیمی قایم شو!", "hide"),
+                                StoryChoice("یه وسیله سنگین بردار و پشت در بایست!", "fight")
                             )
                         )
                     }, 1200)
@@ -93,7 +96,7 @@ class MainActivity : AppCompatActivity() {
                     addMessage("ناشناس", "در قفله و هوا داره تموم میشه!", false)
                     showChoices(
                         listOf(
-                            Choice("خیلی خب آروم باش، بگو کجایی؟", "who_are_you")
+                            StoryChoice("خیلی خب آروم باش، بگو کجایی؟", "who_are_you")
                         )
                     )
                 }, 1000)
@@ -107,7 +110,7 @@ class MainActivity : AppCompatActivity() {
                     addMessage("ناشناس", "روی دیوار یه دریچه کوچیک دیدم.", false)
                     showChoices(
                         listOf(
-                            Choice("سعی کن بازش کنی و فرار کنی (پایان موقت قسمت اول)", "end")
+                            StoryChoice("سعی کن بازش کنی و فرار کنی (پایان موقت قسمت اول)", "end")
                         )
                     )
                 }, 1500)
@@ -121,7 +124,7 @@ class MainActivity : AppCompatActivity() {
                     addMessage("ناشناس", "ادامه دارد در نسخه بعد...", false)
                     showChoices(
                         listOf(
-                            Choice("شروع مجدد داستان", "start")
+                            StoryChoice("شروع مجدد داستان", "start")
                         )
                     )
                 }, 1500)
@@ -134,7 +137,7 @@ class MainActivity : AppCompatActivity() {
                     addMessage("ناشناس", "ممنون که نجاتم دادی! فعلاً در امانم...", false)
                     showChoices(
                         listOf(
-                            Choice("شروع دوباره بازی", "start")
+                            StoryChoice("شروع دوباره بازی", "start")
                         )
                     )
                 }, 1000)
@@ -142,7 +145,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showChoices(choices: List<Choice>) {
+    private fun showChoices(choices: List<StoryChoice>) {
         choicesContainer.removeAllViews()
         for (choice in choices) {
             val btn = Button(this).apply {
