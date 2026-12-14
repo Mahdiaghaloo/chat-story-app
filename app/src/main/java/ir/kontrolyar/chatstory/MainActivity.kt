@@ -57,11 +57,18 @@ class MainActivity : AppCompatActivity() {
                 val msgsArray = nodeObj.getJSONArray("messages")
                 for (j in 0 until msgsArray.length()) {
                     val m = msgsArray.getJSONObject(j)
+                    val sender = m.optString("sender", "incoming")
+                    val isOutgoing = sender == "outgoing" || sender == "user"
+                    val senderName = if (isOutgoing) "شما" else "ناشناس"
+                    val text = if (m.has("text")) m.getString("text") else m.optString("messageText", "")
+                    val delay = if (m.has("delay")) m.getLong("delay") else m.optLong("delayMillis", 1500L)
+
                     msgsList.add(
                         StoryMessage(
-                            sender = m.getString("sender"),
-                            text = m.getString("text"),
-                            delay = m.optLong("delay", 1500L)
+                            senderName = senderName,
+                            messageText = text,
+                            isOutgoing = isOutgoing,
+                            delayMillis = delay
                         )
                     )
                 }
@@ -110,19 +117,25 @@ class MainActivity : AppCompatActivity() {
         }
 
         val msg = msgs[index]
-        if (msg.sender == "incoming") {
+        if (!msg.isOutgoing) {
             tvTyping.visibility = View.VISIBLE
             rvMessages.smoothScrollToPosition(adapter.itemCount)
         }
 
         mainHandler.postDelayed({
             tvTyping.visibility = View.GONE
-            messages.add(ChatMessage(msg.text, msg.sender == "outgoing"))
+            messages.add(
+                ChatMessage(
+                    senderName = msg.senderName,
+                    messageText = msg.messageText,
+                    isOutgoing = msg.isOutgoing
+                )
+            )
             adapter.notifyItemInserted(messages.size - 1)
             rvMessages.smoothScrollToPosition(messages.size - 1)
 
             playMessagesSequentially(msgs, index + 1, onFinished)
-        }, msg.delay)
+        }, msg.delayMillis)
     }
 
     private fun showChoices(choices: List<StoryChoice>) {
@@ -143,19 +156,26 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
-                params.setMargins(0, 8, 0, 8)
+                params.setMargins(0, 10, 0, 10)
                 layoutParams = params
                 isAllCaps = false
                 textSize = 15f
 
                 setOnClickListener {
                     choicesContainer.visibility = View.GONE
-                    // پیام انتخابی کاربر فرستاده میشه
-                    messages.add(ChatMessage(choice.text, true))
+                    
+                    // ارسال گزینه انتخابی به عنوان پیام کاربر در صفحه
+                    messages.add(
+                        ChatMessage(
+                            senderName = "شما",
+                            messageText = choice.text,
+                            isOutgoing = true
+                        )
+                    )
                     adapter.notifyItemInserted(messages.size - 1)
                     rvMessages.smoothScrollToPosition(messages.size - 1)
 
-                    // رفتن به مرحله بعدی داستان
+                    // اجرای ادامه سناریو
                     mainHandler.postDelayed({
                         playNode(choice.nextNodeId)
                     }, 800)
