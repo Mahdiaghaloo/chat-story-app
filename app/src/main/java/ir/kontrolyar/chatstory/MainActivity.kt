@@ -12,9 +12,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
-// مدل‌های مورد نیاز به صورت مستقیم همین‌جا تعریف شدند
-data class StoryChoice(val text: String, val nextNodeId: String)
-
 class MainActivity : AppCompatActivity() {
 
     private lateinit var recyclerView: RecyclerView
