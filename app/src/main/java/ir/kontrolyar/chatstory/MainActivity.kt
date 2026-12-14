@@ -34,9 +34,6 @@ class MainActivity : AppCompatActivity() {
         }
         binding.rvMessages.adapter = chatAdapter
 
-        // بستن ورودی تایپ دستی چون بازی انتخابی است
-        binding.inputContainer.visibility = android.view.View.GONE
-
         loadStoryFromJson()
     }
 
