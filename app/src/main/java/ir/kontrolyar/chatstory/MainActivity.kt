@@ -28,11 +28,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        recyclerView = findViewById(R.id.recyclerViewMessages)
+        recyclerView = findViewById(R.id.rvMessages)
         choice1Button = findViewById(R.id.btnChoice1)
         choice2Button = findViewById(R.id.btnChoice2)
-        choicesContainer = findViewById(R.id.choicesLayout)
-        textStatus = findViewById(R.id.statusText)
+        choicesContainer = findViewById(R.id.choicesContainer)
+        textStatus = findViewById(R.id.tvHeaderStatus)
 
         chatAdapter = ChatAdapter(messages)
         recyclerView.layoutManager = LinearLayoutManager(this).apply {
@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleChoice(choiceText: String, nextStep: Int) {
         choicesContainer.visibility = View.GONE
-        addMessage(choiceText, true)
+        addMessage(choiceText, sender = "user")
 
         when (nextStep) {
             1 -> {
@@ -141,13 +141,13 @@ class MainActivity : AppCompatActivity() {
         textStatus.text = "در حال نوشتن..."
         handler.postDelayed({
             textStatus.text = "آنلاین"
-            addMessage(text, false)
+            addMessage(text, sender = "other")
             onDelivered?.invoke()
         }, delayMs)
     }
 
-    private fun addMessage(text: String, isOutgoing: Boolean) {
-        messages.add(ChatMessage(text = text, isOutgoing = isOutgoing))
+    private fun addMessage(text: String, sender: String) {
+        messages.add(ChatMessage(text = text, sender = sender))
         chatAdapter.notifyItemInserted(messages.size - 1)
         recyclerView.smoothScrollToPosition(messages.size - 1)
     }
