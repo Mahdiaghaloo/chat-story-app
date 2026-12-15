@@ -5,37 +5,33 @@
     android:orientation="vertical"
     android:background="#121212">
 
-    <!-- نوار بالای صفحه (هدر چت) -->
+    <!-- هدر چت -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
+        android:layout_height="60dp"
+        android:background="#1F1F1F"
         android:gravity="center_vertical"
-        android:padding="12dp"
-        android:background="#1F1F1F">
+        android:paddingHorizontal="16dp"
+        android:orientation="horizontal">
 
-        <TextView
+        <ImageView
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:gravity="center"
-            android:text="👤"
-            android:textSize="22sp"
-            android:background="#333333" />
+            android:src="@drawable/ic_avatar" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginStart="12dp">
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="ناشناس"
                 android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:textSize="17sp" />
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvHeaderStatus"
@@ -47,34 +43,41 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- لیست پیام‌ها -->
+<!-- لیست پیام‌ها -->
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerViewChat"
+        android:id="@+id/rvMessages"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:padding="8dp"
         android:clipToPadding="false" />
 
-    <!-- وضعیت تایپ کردن ناشناس -->
-    <TextView
-        android:id="@+id/tvTypingStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginBottom="6dp"
-        android:text="در حال نوشتن..."
-        android:textColor="#AAAAAA"
-        android:textSize="12sp"
-        android:visibility="gone" />
-
-    <!-- ظرف دکمه‌های پاسخ/انتخاب -->
+    <!-- بخش انتخاب‌های کاربر (Choices) -->
     <LinearLayout
         android:id="@+id/choicesContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="10dp"
-        android:background="#1E1E1E" />
+        android:padding="12dp"
+        android:background="#1F1F1F"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/btnChoice1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#333333"
+            android:textColor="#FFFFFF"
+            android:text="گزینه اول"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btnChoice2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#333333"
+            android:textColor="#FFFFFF"
+            android:text="گزینه دوم" />
+    </LinearLayout>
 
 </LinearLayout>
