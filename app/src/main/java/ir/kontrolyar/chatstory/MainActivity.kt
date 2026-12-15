@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleChoice(choiceText: String, nextStep: Int) {
         choicesContainer.visibility = View.GONE
-        addMessage(choiceText, isUserMessage = true)
+        addMessage(choiceText, sender = "شما", isOutgoing = true)
 
         when (nextStep) {
             1 -> {
@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
             2 -> {
                 showTypingAndSendMessage("در ورودی رو قفل کردم... چراغ‌ها رو هم خاموش کردم.", 1800) {
                     showTypingAndSendMessage("صدا قطع شد... ولی حس می‌کنم یکی داره دستگیره در رو تکون میده!!", 2400) {
@@ -79,6 +80,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
             3 -> {
                 showTypingAndSendMessage("گوشی خط نمیده! فقط اینترنت این برنامه به زور وصله!", 1800) {
                     showTypingAndSendMessage("وای خدای من... صدای شکستن شیشه هال اومد! وارد خونه شد!!", 2400) {
@@ -89,6 +91,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
             4 -> {
                 showTypingAndSendMessage("رفتم تو کمد قایم شدم... صدای باز شدن در اومد.", 2000) {
                     showTypingAndSendMessage("داره قدم می‌زنه... قدم‌هاش دارن میان سمت اتاق خواب!", 2500) {
@@ -99,6 +102,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
             5 -> {
                 showTypingAndSendMessage("فریاد زدم... یکهو صدای در زدن قطع شد.", 1600) {
                     showTypingAndSendMessage("اما بعدش یه پیامک اومد رو گوشیم: «می‌دونم کجایی، در رو باز کن!»", 2500) {
@@ -109,6 +113,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
             6 -> {
                 showTypingAndSendMessage("رسیدم آشپزخونه... چاقو رو برداشتم.", 1800) {
                     showTypingAndSendMessage("سایه یه نفر رو روی دیوار راهرو می‌بینم... داره میاد سمتم!", 2400) {
@@ -119,6 +124,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
             7 -> {
                 showTypingAndSendMessage("داره دستگیره در اتاق رو فشار میده...", 1800) {
                     showTypingAndSendMessage("در باز شد... صورتش رو دیدم...", 2200) {
@@ -135,16 +141,16 @@ class MainActivity : AppCompatActivity() {
         textStatus.text = "در حال نوشتن..."
         handler.postDelayed({
             textStatus.text = "آنلاین"
-            addMessage(text, isUserMessage = false)
+            addMessage(text, sender = "ناشناس", isOutgoing = false)
             onDelivered?.invoke()
         }, delayMs)
     }
 
-    private fun addMessage(text: String, isUserMessage: Boolean) {
+    private fun addMessage(text: String, sender: String, isOutgoing: Boolean) {
         val message = ChatMessage(
-            messageText = text,
-            isUser = isUserMessage,
-            senderName = if (isUserMessage) "شما" else "ناشناس"
+            text = text,
+            sender = sender,
+            isOutgoing = isOutgoing
         )
         messages.add(message)
         chatAdapter.notifyItemInserted(messages.size - 1)
