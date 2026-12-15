@@ -28,11 +28,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        recyclerView = findViewById(R.id.chatRecyclerView)
-        choice1Button = findViewById(R.id.choice1Button)
-        choice2Button = findViewById(R.id.choice2Button)
-        choicesContainer = findViewById(R.id.choicesContainer)
-        textStatus = findViewById(R.id.textStatus)
+        recyclerView = findViewById(R.id.recyclerViewMessages)
+        choice1Button = findViewById(R.id.btnChoice1)
+        choice2Button = findViewById(R.id.btnChoice2)
+        choicesContainer = findViewById(R.id.choicesLayout)
+        textStatus = findViewById(R.id.statusText)
 
         chatAdapter = ChatAdapter(messages)
         recyclerView.layoutManager = LinearLayoutManager(this).apply {
@@ -40,98 +40,94 @@ class MainActivity : AppCompatActivity() {
         }
         recyclerView.adapter = chatAdapter
 
-        // شروع داستان
         startStory()
     }
 
     private fun startStory() {
-        showTypingAndSendMessage("سلام... تویی؟ بالاخره آنلاین شدی!", 1200) {
-            showTypingAndSendMessage("خواهش می‌کنم جواب بده، فکر کنم یکی پشت در حیاطه... صدای پا می‌شنوم!", 2200) {
+        showTypingAndSendMessage("سلام... بالاخره آنلاین شدی!", 1200) {
+            showTypingAndSendMessage("خواهش می‌کنم جواب بده، فکر کنم یکی تو حیاطه... صدای پا شنیدم!", 2200) {
                 showChoices(
-                    StoryChoice("داری شوخی می‌کنی؟ کی می‌تونه باشه؟", "step_ask_who"),
-                    StoryChoice("سریع درها رو قفل کن و چراغ‌ها رو خاموش کن!", "step_lock_doors")
+                    "داری شوخی می‌کنی؟ کی می‌تونه باشه؟", 1,
+                    "سریع درها رو قفل کن و چراغ‌ها رو خاموش کن!", 2
                 )
             }
         }
     }
 
-    private fun handleChoice(choice: StoryChoice) {
-        // مخفی کردن گزینه‌ها
+    private fun handleChoice(choiceText: String, nextStep: Int) {
         choicesContainer.visibility = View.GONE
+        addMessage(choiceText, true)
 
-        // اضافه کردن پیام ارسال شده توسط کاربر
-        addMessage(choice.text, MessageSender.USER)
-
-        when (choice.targetNodeId) {
-            "step_ask_who" -> {
-                showTypingAndSendMessage("شوخی چیه؟! نفسم بند اومده...", 1500) {
-                    showTypingAndSendMessage("از پنجره نگاه کردم، یه نفر با کاپشن سیاه و ماسک ایستاده و زل زده به پنجره اتاقم!", 2500) {
+        when (nextStep) {
+            1 -> {
+                showTypingAndSendMessage("شوخی چیه؟! نفسم بالا نمیاد...", 1500) {
+                    showTypingAndSendMessage("از پنجره دیدمش، یه کاپشن سیاه پوشیده و زل زده به اتاقم!", 2500) {
                         showChoices(
-                            StoryChoice("همین الان زنگ بزن به ۱۱۰!", "step_police"),
-                            StoryChoice("پرده رو بکش و برو توی کمد قایم شو!", "step_hide")
+                            "همین الان زنگ بزن به ۱۱۰!", 3,
+                            "پرده رو بکش و برو توی کمد قایم شو!", 4
                         )
                     }
                 }
             }
 
-            "step_lock_doors" -> {
-                showTypingAndSendMessage("در ورودی رو قفل کردم... وایستا، چراغ‌ها رو خاموش کردم.", 1800) {
+            2 -> {
+                showTypingAndSendMessage("در ورودی رو قفل کردم... چراغ‌ها رو هم خاموش کردم.", 1800) {
                     showTypingAndSendMessage("صدا قطع شد... ولی حس می‌کنم یکی داره دستگیره در رو تکون میده!!", 2400) {
                         showChoices(
-                            StoryChoice("جیغ بزن و بگو زنگ زدی به پلیس!", "step_scream"),
-                            StoryChoice("ساکت بمون و آروم برو سمت آشپزخونه یه چاقو بردار!", "step_knife")
+                            "جیغ بزن و بگو زنگ زدی به پلیس!", 5,
+                            "ساکت بمون و آروم برو یه چاقو بردار!", 6
                         )
                     }
                 }
             }
 
-            "step_police" -> {
-                showTypingAndSendMessage("گوشی خط نمی‌ده! فقط اینترنت این برنامه به زور کار می‌کنه!", 1800) {
-                    showTypingAndSendMessage("وای خدای من... صدای شکستن شیشه اومد! وارد خونه شد!!", 2300) {
+            3 -> {
+                showTypingAndSendMessage("گوشی خط نمیده! فقط اینترنت این برنامه به زور وصله!", 1800) {
+                    showTypingAndSendMessage("وای خدای من... صدای شکستن شیشه هال اومد! وارد خونه شد!!", 2400) {
                         showChoices(
-                            StoryChoice("فرار کن سمت بالکن و کمک بخواه!", "step_climax"),
-                            StoryChoice("زیر تخت قایم شو و اصلاً نفس نکش!", "step_climax")
+                            "فرار کن سمت بالکن و کمک بخواه!", 7,
+                            "زیر تخت قایم شو و اصلاً نفس نکش!", 7
                         )
                     }
                 }
             }
 
-            "step_hide" -> {
-                showTypingAndSendMessage("رفتم توی کمد... صدای باز شدن در هال اومد.", 2000) {
+            4 -> {
+                showTypingAndSendMessage("رفتم تو کمد قایم شدم... صدای باز شدن در اومد.", 2000) {
                     showTypingAndSendMessage("داره قدم می‌زنه... قدم‌هاش دارن میان سمت اتاق خواب!", 2500) {
                         showChoices(
-                            StoryChoice("همونجا بمون و تکون نخور!", "step_climax"),
-                            StoryChoice("در کمد رو محکم نگه دار!", "step_climax")
+                            "همونجا بمون و تکون نخور!", 7,
+                            "در کمد رو محکم نگه دار!", 7
                         )
                     }
                 }
             }
 
-            "step_scream" -> {
+            5 -> {
                 showTypingAndSendMessage("فریاد زدم... یکهو صدای در زدن قطع شد.", 1600) {
-                    showTypingAndSendMessage("اما بعدش یه پیامک اومد روی گوشیم: «می‌دونم کجایی، در رو باز کن!»", 2500) {
+                    showTypingAndSendMessage("اما بعدش یه پیامک اومد رو گوشیم: «می‌دونم کجایی، در رو باز کن!»", 2500) {
                         showChoices(
-                            StoryChoice("پیامک از چه شماره‌ای اومده؟", "step_climax"),
-                            StoryChoice("یا خدا! یعنی کی می‌تونه باشه؟", "step_climax")
+                            "پیامک از چه شماره‌ای اومده؟", 7,
+                            "یا خدا! یعنی کی می‌تونه باشه؟", 7
                         )
                     }
                 }
             }
 
-            "step_knife" -> {
+            6 -> {
                 showTypingAndSendMessage("رسیدم آشپزخونه... چاقو رو برداشتم.", 1800) {
                     showTypingAndSendMessage("سایه یه نفر رو روی دیوار راهرو می‌بینم... داره میاد سمتم!", 2400) {
                         showChoices(
-                            StoryChoice("آماده باش از خودت دفاع کنی!", "step_climax"),
-                            StoryChoice("چراغ رو یهو روشن کن و غافلگیرش کن!", "step_climax")
+                            "آماده باش از خودت دفاع کنی!", 7,
+                            "چراغ رو یهو روشن کن و غافلگیرش کن!", 7
                         )
                     }
                 }
             }
 
-            "step_climax" -> {
-                showTypingAndSendMessage("داره دستگیره در رو فشار میده...", 1800) {
-                    showTypingAndSendMessage("در داره باز می‌شه... صورتش رو دیدم...", 2200) {
+            7 -> {
+                showTypingAndSendMessage("داره دستگیره در اتاق رو فشار میده...", 1800) {
+                    showTypingAndSendMessage("در باز شد... صورتش رو دیدم...", 2200) {
                         showTypingAndSendMessage("باورم نمیشه... این... این که تویی؟!! 😱", 2800) {
                             showPaywallDialog()
                         }
@@ -145,23 +141,23 @@ class MainActivity : AppCompatActivity() {
         textStatus.text = "در حال نوشتن..."
         handler.postDelayed({
             textStatus.text = "آنلاین"
-            addMessage(text, MessageSender.OTHER)
+            addMessage(text, false)
             onDelivered?.invoke()
         }, delayMs)
     }
 
-    private fun addMessage(text: String, sender: MessageSender) {
-        messages.add(ChatMessage(text = text, sender = sender))
+    private fun addMessage(text: String, isOutgoing: Boolean) {
+        messages.add(ChatMessage(text = text, isOutgoing = isOutgoing))
         chatAdapter.notifyItemInserted(messages.size - 1)
         recyclerView.smoothScrollToPosition(messages.size - 1)
     }
 
-    private fun showChoices(choice1: StoryChoice, choice2: StoryChoice) {
-        choice1Button.text = choice1.text
-        choice1Button.setOnClickListener { handleChoice(choice1) }
+    private fun showChoices(choice1Text: String, next1: Int, choice2Text: String, next2: Int) {
+        choice1Button.text = choice1Text
+        choice1Button.setOnClickListener { handleChoice(choice1Text, next1) }
 
-        choice2Button.text = choice2.text
-        choice2Button.setOnClickListener { handleChoice(choice2) }
+        choice2Button.text = choice2Text
+        choice2Button.setOnClickListener { handleChoice(choice2Text, next2) }
 
         choicesContainer.visibility = View.VISIBLE
     }
@@ -169,10 +165,10 @@ class MainActivity : AppCompatActivity() {
     private fun showPaywallDialog() {
         AlertDialog.Builder(this)
             .setTitle("🔓 پایان فصل اول (راز نیمه‌شب)")
-            .setMessage("ادامه این داستان مهیج و پرونده‌های ترسناک دیگر در فصل دوم منتظر شماست!\n\nبا باز کردن نسخه کامل، به تمام فصل‌ها و پایان‌های مخفی دسترسی داشته باشید.")
+            .setMessage("ادامه این داستان مهیج و پرونده‌های ترسناک دیگر در فصل دوم منتظر شماست!\n\nبا باز کردن نسخه کامل، به تمام فصل‌ها دسترسی داشته باشید.")
             .setCancelable(false)
             .setPositiveButton("خرید و باز کردن فصل دوم (۱۹,۰۰۰ تومان)") { dialog, _ ->
-                Toast.makeText(this, "در حال اتصال به درگاه پرداخت بازار...", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "در حال اتصال به درگاه پرداخت...", Toast.LENGTH_LONG).show()
                 dialog.dismiss()
             }
             .setNegativeButton("شروع دوباره") { dialog, _ ->
