@@ -43,19 +43,24 @@ class ChatAdapter(
         }
     }
 
-    class IncomingViewHolder(private val binding: ItemMessageIncomingBinding) :
+       class IncomingViewHolder(private val binding: ItemMessageIncomingBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(message: ChatMessage) {
-            binding.tvSender.text = message.sender
-            binding.tvMessage.text = message.text
+            binding.tvSenderName.text = message.senderName
+            binding.tvMessageText.text = message.messageText
         }
     }
 
-    class OutgoingViewHolder(private val binding: ItemMessageOutgoingBinding) :
+        }
+    }
+
+        class OutgoingViewHolder(private val binding: ItemMessageOutgoingBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(message: ChatMessage) {
-            binding.tvSender.text = message.sender
-            binding.tvMessage.text = message.text
+            binding.tvMessageText.text = message.messageText
+        }
+    }
+
         }
     }
 }
