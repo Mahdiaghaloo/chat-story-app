@@ -6,31 +6,29 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kontrolyar.chatstory.databinding.ItemMessageIncomingBinding
 import ir.kontrolyar.chatstory.databinding.ItemMessageOutgoingBinding
 
-class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-
-    private val messages = mutableListOf<ChatMessage>()
+class ChatAdapter(
+    private val messages: List<ChatMessage>
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     companion object {
-        private const val VIEW_TYPE_USER = 1
-        private const val VIEW_TYPE_OTHER = 2
+        private const val VIEW_TYPE_INCOMING = 0
+        private const val VIEW_TYPE_OUTGOING = 1
     }
 
-    fun submitMessage(message: ChatMessage) {
-        messages.add(message)
-        notifyItemInserted(messages.size - 1)
-    }
+    override fun getItemCount(): Int = messages.size
 
     override fun getItemViewType(position: Int): Int {
-        return if (messages[position].isUser) VIEW_TYPE_USER else VIEW_TYPE_OTHER
+        return if (messages[position].isOutgoing) VIEW_TYPE_OUTGOING else VIEW_TYPE_INCOMING
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return when (viewType) {
-            VIEW_TYPE_USER -> UserViewHolder(
+        return if (viewType == VIEW_TYPE_OUTGOING) {
+            OutgoingViewHolder(
                 ItemMessageOutgoingBinding.inflate(inflater, parent, false)
             )
-            else -> OtherViewHolder(
+        } else {
+            IncomingViewHolder(
                 ItemMessageIncomingBinding.inflate(inflater, parent, false)
             )
         }
@@ -38,15 +36,14 @@ class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val message = messages[position]
-        when (holder) {
-            is UserViewHolder -> holder.bind(message)
-            is OtherViewHolder -> holder.bind(message)
+        if (holder is OutgoingViewHolder) {
+            holder.bind(message)
+        } else if (holder is IncomingViewHolder) {
+            holder.bind(message)
         }
     }
 
-    override fun getItemCount(): Int = messages.size
-
-    class OtherViewHolder(private val binding: ItemMessageIncomingBinding) :
+    class IncomingViewHolder(private val binding: ItemMessageIncomingBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(message: ChatMessage) {
             binding.tvSender.text = message.sender
@@ -54,7 +51,7 @@ class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         }
     }
 
-    class UserViewHolder(private val binding: ItemMessageOutgoingBinding) :
+    class OutgoingViewHolder(private val binding: ItemMessageOutgoingBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(message: ChatMessage) {
             binding.tvSender.text = message.sender
