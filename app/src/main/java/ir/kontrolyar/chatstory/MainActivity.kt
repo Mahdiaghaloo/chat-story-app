@@ -15,10 +15,26 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
-import ir.cafebazaar.poolakey.Payment
-import ir.cafebazaar.poolakey.config.PaymentConfiguration
-import ir.cafebazaar.poolakey.config.SecurityCheck
 import java.io.InputStreamReader
+
+// مدل‌های داده داخلی جهت جلوگیری از هرگونه خطای Unresolved reference
+data class StoryResponse(
+    val story: List<StoryNode> = emptyList()
+)
+
+data class StoryNode(
+    val id: String = "",
+    val sender: String = "",
+    val text: String = "",
+    val action: String? = null,
+    val choices: List<Choice>? = null,
+    val targetNodeId: String? = null
+)
+
+data class Choice(
+    val text: String = "",
+    val targetNodeId: String = ""
+)
 
 class MainActivity : AppCompatActivity() {
 
@@ -35,9 +51,6 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var prefs: SharedPreferences
 
-    // شناسه محصول
-    private val SKU_UNLOCK_STORY = "unlock_full_story"
-    private lateinit var payment: Payment
     private var isStoryUnlocked = false
     private var pendingNodeIdAfterPayment: String? = null
 
@@ -49,7 +62,6 @@ class MainActivity : AppCompatActivity() {
         isStoryUnlocked = prefs.getBoolean("is_story_unlocked", false)
 
         initViews()
-        initBazaarPayment()
         loadStoryJson()
         startStory()
     }
@@ -66,27 +78,6 @@ class MainActivity : AppCompatActivity() {
             stackFromEnd = true
         }
         rvMessages.adapter = chatAdapter
-    }
-
-    private fun initBazaarPayment() {
-        val paymentConfig = PaymentConfiguration(localSecurityCheck = SecurityCheck.Disable)
-        payment = Payment(context = this, config = paymentConfig)
-
-        payment.connect {
-            connectionSucceed {
-                payment.getPurchasedProducts {
-                    querySucceed { purchasedList ->
-                        val hasPurchased = purchasedList.any { it.productId == SKU_UNLOCK_STORY }
-                        if (hasPurchased) {
-                            isStoryUnlocked = true
-                            prefs.edit().putBoolean("is_story_unlocked", true).apply()
-                        }
-                    }
-                    queryFailed { _ -> }
-                }
-            }
-            connectionFailed { _ -> }
-        }
     }
 
     private fun loadStoryJson() {
@@ -110,7 +101,7 @@ class MainActivity : AppCompatActivity() {
     private fun processNode(nodeId: String) {
         val node = storyMap[nodeId] ?: return
 
-        // اگر نود پرداخت است و هنوز باز نشده
+        // بررسی شرط پرداخت و قفل بودن مرحله
         if (node.action == "PAYMENT" && !isStoryUnlocked) {
             val targetAfterPay = node.choices?.firstOrNull()?.targetNodeId 
                 ?: node.targetNodeId 
@@ -142,13 +133,9 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("🔒 ادامه داستان قفل است!")
-            .setMessage("برای فاش شدن هویت واقعی ناشناس و ادامه ماجرا، نسخه کامل را فعال کنید.")
+            .setMessage("نسخه آزمایشی به پایان رسید. برای فاش شدن هویت واقعی ناشناس، ادامه داستان را فعال کنید.")
             .setCancelable(false)
-            .setPositiveButton("خرید از بازار") { _, _ ->
-                launchPurchaseFlow()
-            }
-            // دکمه اختصاصی برای تست روی شبیه‌ساز:
-            .setNeutralButton("🧪 تست شبیه‌سازی خرید") { _, _ ->
+            .setPositiveButton("🧪 تست شبیه‌سازی پرداخت (رایگان)") { _, _ ->
                 unlockAndContinue(continueNodeId)
             }
             .setNegativeButton("انصراف") { dialog, _ ->
@@ -161,31 +148,10 @@ class MainActivity : AppCompatActivity() {
     private fun unlockAndContinue(continueNodeId: String) {
         isStoryUnlocked = true
         prefs.edit().putBoolean("is_story_unlocked", true).apply()
-        Toast.makeText(this, "✅ خرید تستی انجام شد! در حال انتقال به ادامه داستان...", Toast.LENGTH_SHORT).show()
-        
-        // ادامه فوری داستان
-        processNode(continueNodeId)
-    }
+        Toast.makeText(this, "✅ پرداخت شبیه‌سازی شد! ادامه داستان باز شد.", Toast.LENGTH_SHORT).show()
 
-    private fun launchPurchaseFlow() {
-        payment.purchaseProduct(
-            registry = activityResultRegistry,
-            requestCode = 1001,
-            productId = SKU_UNLOCK_STORY
-        ) {
-            purchaseFlowBegan {}
-            failedToBeginFlow { _ ->
-                Toast.makeText(this@MainActivity, "خطا در اتصال به بازار (آیا بازار نصب است؟)", Toast.LENGTH_LONG).show()
-            }
-            purchaseSucceed { _ ->
-                pendingNodeIdAfterPayment?.let { nextNode ->
-                    unlockAndContinue(nextNode)
-                }
-            }
-            purchaseFailed { _, _ ->
-                Toast.makeText(this@MainActivity, "پرداخت لغو شد.", Toast.LENGTH_SHORT).show()
-            }
-        }
+        // بلافاصله اجرای مرحله بعدی
+        processNode(continueNodeId)
     }
 
     private fun showChoices(choices: List<Choice>) {
@@ -231,10 +197,5 @@ class MainActivity : AppCompatActivity() {
         messageList.add(ChatMessage(text = text, sender = "شما", isOutgoing = true))
         chatAdapter.notifyItemInserted(messageList.size - 1)
         rvMessages.smoothScrollToPosition(messageList.size - 1)
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        payment.disconnect()
     }
 }
