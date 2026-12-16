@@ -196,6 +196,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun onChoiceSelected(choice: Choice) {
         choicesContainer.visibility = View.GONE
+
+        // نمایش پیامی که کاربر انتخاب کرده است درون صفحه چت
+        addOutgoingMessage(choice.text)
+
         if (choice.nextNodeId == "node_start") {
             prefs.edit().putBoolean("is_story_unlocked", false).apply()
             isStoryUnlocked = false
