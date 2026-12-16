@@ -17,23 +17,29 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import java.io.InputStreamReader
 
-// مدل‌های داده داخلی جهت جلوگیری از هرگونه خطای Unresolved reference
+// مدل‌های دقیقاً منطبق بر فایل story.json شما
 data class StoryResponse(
-    val story: List<StoryNode> = emptyList()
+    val title: String = "",
+    val startNodeId: String = "node_1",
+    val nodes: List<StoryNode> = emptyList()
 )
 
 data class StoryNode(
     val id: String = "",
+    val messages: List<NodeMessage> = emptyList(),
+    val choices: List<Choice>? = null
+)
+
+data class NodeMessage(
     val sender: String = "",
+    val senderName: String = "",
     val text: String = "",
-    val action: String? = null,
-    val choices: List<Choice>? = null,
-    val targetNodeId: String? = null
+    val delayMillis: Long = 1000L
 )
 
 data class Choice(
     val text: String = "",
-    val targetNodeId: String = ""
+    val nextNodeId: String = ""
 )
 
 class MainActivity : AppCompatActivity() {
@@ -47,12 +53,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var chatAdapter: ChatAdapter
     private val messageList = mutableListOf<ChatMessage>()
     private var storyMap = mapOf<String, StoryNode>()
+    private var startNodeId = "node_1"
 
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var prefs: SharedPreferences
 
     private var isStoryUnlocked = false
-    private var pendingNodeIdAfterPayment: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,73 +91,84 @@ class MainActivity : AppCompatActivity() {
             val inputStream = assets.open("story.json")
             val reader = InputStreamReader(inputStream)
             val storyResponse = Gson().fromJson(reader, StoryResponse::class.java)
-            storyMap = storyResponse.story.associateBy { it.id }
+            storyMap = storyResponse.nodes.associateBy { it.id }
+            startNodeId = storyResponse.startNodeId
         } catch (e: Exception) {
             e.printStackTrace()
-            Toast.makeText(this, "خطا در بارگذاری داستان!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "خطا در بارگذاری story.json", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun startStory() {
         messageList.clear()
         chatAdapter.notifyDataSetChanged()
-        processNode("start")
+        processNode(startNodeId)
     }
 
     private fun processNode(nodeId: String) {
         val node = storyMap[nodeId] ?: return
 
-        // بررسی شرط پرداخت و قفل بودن مرحله
-        if (node.action == "PAYMENT" && !isStoryUnlocked) {
-            val targetAfterPay = node.choices?.firstOrNull()?.targetNodeId 
-                ?: node.targetNodeId 
-                ?: "chapter2_start"
-            showPaymentDialog(targetAfterPay)
+        // نقطه حساس و بزنگاه داستان برای قفل پرداخت
+        if (nodeId == "node_hide_desk" && !isStoryUnlocked) {
+            showPaymentDialog(nodeId)
             return
         }
 
         choicesContainer.visibility = View.GONE
-        tvHeaderStatus.text = "در حال نوشتن..."
-
-        val typingDelay = 1500L
-        handler.postDelayed({
-            tvHeaderStatus.text = "آنلاین"
-            addIncomingMessage(node.text, node.sender)
-
+        displayMessagesSequentially(node.messages, 0) {
             if (!node.choices.isNullOrEmpty()) {
                 showChoices(node.choices)
-            } else if (!node.targetNodeId.isNullOrEmpty()) {
-                handler.postDelayed({
-                    processNode(node.targetNodeId)
-                }, 1000L)
             }
-        }, typingDelay)
+        }
     }
 
-    private fun showPaymentDialog(continueNodeId: String) {
-        pendingNodeIdAfterPayment = continueNodeId
+    private fun displayMessagesSequentially(
+        messages: List<NodeMessage>,
+        index: Int,
+        onComplete: () -> Unit
+    ) {
+        if (index >= messages.size) {
+            tvHeaderStatus.text = "آنلاین"
+            onComplete()
+            return
+        }
 
+        val msg = messages[index]
+        val isMe = msg.sender == "me"
+
+        if (isMe) {
+            // پیام‌های خود کاربر فوراً نمایش داده می‌شوند
+            addOutgoingMessage(msg.text)
+            displayMessagesSequentially(messages, index + 1, onComplete)
+        } else {
+            // پیام‌های طرف مقابل با شبیه‌سازی افکت تایپ
+            tvHeaderStatus.text = "در حال نوشتن..."
+            val delay = if (msg.delayMillis > 0) msg.delayMillis else 1200L
+
+            handler.postDelayed({
+                tvHeaderStatus.text = "آنلاین"
+                addIncomingMessage(msg.text, msg.senderName)
+                displayMessagesSequentially(messages, index + 1, onComplete)
+            }, delay)
+        }
+    }
+
+    private fun showPaymentDialog(lockedNodeId: String) {
         AlertDialog.Builder(this)
             .setTitle("🔒 ادامه داستان قفل است!")
-            .setMessage("نسخه آزمایشی به پایان رسید. برای فاش شدن هویت واقعی ناشناس، ادامه داستان را فعال کنید.")
+            .setMessage("او وارد اتاق شد و جان شما در خطر است! برای مشاهده ادامه داستان و پایان ماجرا، قفل را باز کنید.")
             .setCancelable(false)
             .setPositiveButton("🧪 تست شبیه‌سازی پرداخت (رایگان)") { _, _ ->
-                unlockAndContinue(continueNodeId)
+                isStoryUnlocked = true
+                prefs.edit().putBoolean("is_story_unlocked", true).apply()
+                Toast.makeText(this, "✅ خرید با موفقیت شبیه‌سازی شد! قفل باز شد.", Toast.LENGTH_SHORT).show()
+                processNode(lockedNodeId)
             }
             .setNegativeButton("انصراف") { dialog, _ ->
                 dialog.dismiss()
                 tvHeaderStatus.text = "آفلاین"
             }
             .show()
-    }
-
-    private fun unlockAndContinue(continueNodeId: String) {
-        isStoryUnlocked = true
-        prefs.edit().putBoolean("is_story_unlocked", true).apply()
-        Toast.makeText(this, "✅ پرداخت شبیه‌سازی شد! ادامه داستان باز شد.", Toast.LENGTH_SHORT).show()
-
-        // بلافاصله اجرای مرحله بعدی
-        processNode(continueNodeId)
     }
 
     private fun showChoices(choices: List<Choice>) {
@@ -180,11 +197,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun onChoiceSelected(choice: Choice) {
         choicesContainer.visibility = View.GONE
-        addOutgoingMessage(choice.text)
-
-        handler.postDelayed({
-            processNode(choice.targetNodeId)
-        }, 800L)
+        // اگر کاربر دوباره روی دکمه شروع بازی زد قفل ریست شود برای تست مجدد
+        if (choice.nextNodeId == "node_1") {
+            prefs.edit().putBoolean("is_story_unlocked", false).apply()
+            isStoryUnlocked = false
+        }
+        processNode(choice.nextNodeId)
     }
 
     private fun addIncomingMessage(text: String, sender: String) {
