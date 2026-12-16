@@ -1,10 +1,14 @@
 package ir.kontrolyar.chatstory
 
 data class ChatMessage(
-    val sender: String,
-    val text: String,
-    val isOutgoing: Boolean
+    val id: String = "",
+    val senderName: String = "",
+    val messageText: String = "",
+    val timestamp: String = "",
+    val isUser: Boolean = false,
+    val avatarResId: Int = 0
 )
+
 
 data class StoryChoice(
     val text: String,
