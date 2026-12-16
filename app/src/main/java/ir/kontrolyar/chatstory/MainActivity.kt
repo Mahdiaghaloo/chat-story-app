@@ -17,10 +17,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import java.io.InputStreamReader
 
-// مدل‌های دقیقاً منطبق بر فایل story.json شما
 data class StoryResponse(
     val title: String = "",
-    val startNodeId: String = "node_1",
+    val startNodeId: String = "node_start",
     val nodes: List<StoryNode> = emptyList()
 )
 
@@ -53,11 +52,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var chatAdapter: ChatAdapter
     private val messageList = mutableListOf<ChatMessage>()
     private var storyMap = mapOf<String, StoryNode>()
-    private var startNodeId = "node_1"
+    private var startNodeId = "node_start"
 
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var prefs: SharedPreferences
-
     private var isStoryUnlocked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,16 +106,15 @@ class MainActivity : AppCompatActivity() {
     private fun processNode(nodeId: String) {
         val node = storyMap[nodeId] ?: return
 
-        // نقطه حساس و بزنگاه داستان برای قفل پرداخت
-        if (nodeId == "node_hide_desk" && !isStoryUnlocked) {
-            showPaymentDialog(nodeId)
-            return
-        }
-
         choicesContainer.visibility = View.GONE
         displayMessagesSequentially(node.messages, 0) {
-            if (!node.choices.isNullOrEmpty()) {
-                showChoices(node.choices)
+            // دقیقا پس از رسیدن به نقطه اوج، قفل پرداخت ظاهر می‌شود
+            if (nodeId == "node_paywall_climax" && !isStoryUnlocked) {
+                showPaywallDialog(node)
+            } else {
+                if (!node.choices.isNullOrEmpty()) {
+                    showChoices(node.choices)
+                }
             }
         }
     }
@@ -137,11 +134,9 @@ class MainActivity : AppCompatActivity() {
         val isMe = msg.sender == "me"
 
         if (isMe) {
-            // پیام‌های خود کاربر فوراً نمایش داده می‌شوند
             addOutgoingMessage(msg.text)
             displayMessagesSequentially(messages, index + 1, onComplete)
         } else {
-            // پیام‌های طرف مقابل با شبیه‌سازی افکت تایپ
             tvHeaderStatus.text = "در حال نوشتن..."
             val delay = if (msg.delayMillis > 0) msg.delayMillis else 1200L
 
@@ -153,20 +148,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showPaymentDialog(lockedNodeId: String) {
+    private fun showPaywallDialog(node: StoryNode) {
         AlertDialog.Builder(this)
-            .setTitle("🔒 ادامه داستان قفل است!")
-            .setMessage("او وارد اتاق شد و جان شما در خطر است! برای مشاهده ادامه داستان و پایان ماجرا، قفل را باز کنید.")
+            .setTitle("🔓 پایان فصل اول (راز نیمه‌شب)")
+            .setMessage("ادامه این داستان مهیج و پرونده‌های ترسناک دیگر در فصل دوم منتظر شماست!\n\nبا باز کردن نسخه کامل، به تمام فصل‌ها دسترسی داشته باشید.")
             .setCancelable(false)
-            .setPositiveButton("🧪 تست شبیه‌سازی پرداخت (رایگان)") { _, _ ->
+            .setPositiveButton("🧪 تست شبیه‌سازی پرداخت (۱۹,۰۰۰ تومان)") { _, _ ->
                 isStoryUnlocked = true
                 prefs.edit().putBoolean("is_story_unlocked", true).apply()
-                Toast.makeText(this, "✅ خرید با موفقیت شبیه‌سازی شد! قفل باز شد.", Toast.LENGTH_SHORT).show()
-                processNode(lockedNodeId)
+                Toast.makeText(this, "✅ خرید موفقیت‌آمیز بود! فصل دوم آنلاک شد.", Toast.LENGTH_SHORT).show()
+                if (!node.choices.isNullOrEmpty()) {
+                    showChoices(node.choices)
+                }
             }
-            .setNegativeButton("انصراف") { dialog, _ ->
+            .setNegativeButton("شروع دوباره") { dialog, _ ->
                 dialog.dismiss()
-                tvHeaderStatus.text = "آفلاین"
+                prefs.edit().putBoolean("is_story_unlocked", false).apply()
+                isStoryUnlocked = false
+                startStory()
             }
             .show()
     }
@@ -197,8 +196,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun onChoiceSelected(choice: Choice) {
         choicesContainer.visibility = View.GONE
-        // اگر کاربر دوباره روی دکمه شروع بازی زد قفل ریست شود برای تست مجدد
-        if (choice.nextNodeId == "node_1") {
+        if (choice.nextNodeId == "node_start") {
             prefs.edit().putBoolean("is_story_unlocked", false).apply()
             isStoryUnlocked = false
         }
