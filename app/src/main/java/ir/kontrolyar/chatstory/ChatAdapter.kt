@@ -5,8 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import ir.kontrolyar.chatstory.databinding.ItemMessageIncomingBinding
-import ir.kontrolyar.chatstory.databinding.ItemMessageOutgoingBinding
 
 class ChatAdapter(private val messages: List<ChatMessage>) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -22,51 +20,46 @@ class ChatAdapter(private val messages: List<ChatMessage>) :
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == TYPE_OUTGOING) {
-            val binding = ItemMessageOutgoingBinding.inflate(inflater, parent, false)
-            OutgoingViewHolder(binding)
+        val layoutRes = if (viewType == TYPE_OUTGOING) {
+            parent.context.resources.getIdentifier("item_message_outgoing", "layout", parent.context.packageName)
         } else {
-            val binding = ItemMessageIncomingBinding.inflate(inflater, parent, false)
-            IncomingViewHolder(binding)
+            parent.context.resources.getIdentifier("item_message_incoming", "layout", parent.context.packageName)
         }
+
+        val effectiveLayout = if (layoutRes != 0) layoutRes else android.R.layout.simple_list_item_1
+        val view = inflater.inflate(effectiveLayout, parent, false)
+        return MessageViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val message = messages[position]
-        if (holder is OutgoingViewHolder) {
-            holder.bind(message)
-        } else if (holder is IncomingViewHolder) {
-            holder.bind(message)
+        if (holder is MessageViewHolder) {
+            holder.bind(messages[position])
         }
     }
 
     override fun getItemCount(): Int = messages.size
 
-    class OutgoingViewHolder(binding: ItemMessageOutgoingBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-        private val messageText: TextView? =
-            itemView.findViewById(R.id.tvMessageText)
-                ?: itemView.findViewById(R.id.textMessageUser)
-                ?: itemView.findViewById(android.R.id.text1)
-
+    class MessageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         fun bind(message: ChatMessage) {
-            messageText?.text = message.text
+            val textViews = mutableListOf<TextView>()
+            findTextViews(itemView, textViews)
+
+            if (textViews.size >= 2) {
+                textViews[0].text = message.sender
+                textViews[1].text = message.text
+            } else if (textViews.size == 1) {
+                textViews[0].text = message.text
+            }
         }
-    }
 
-    class IncomingViewHolder(binding: ItemMessageIncomingBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-        private val senderText: TextView? =
-            itemView.findViewById(R.id.tvSenderName)
-                ?: itemView.findViewById(R.id.textSenderName)
-        private val messageText: TextView? =
-            itemView.findViewById(R.id.tvMessageText)
-                ?: itemView.findViewById(R.id.textMessageOther)
-                ?: itemView.findViewById(android.R.id.text1)
-
-        fun bind(message: ChatMessage) {
-            senderText?.text = message.sender
-            messageText?.text = message.text
+        private fun findTextViews(view: View, result: MutableList<TextView>) {
+            if (view is TextView) {
+                result.add(view)
+            } else if (view is ViewGroup) {
+                for (i in 0 until view.childCount) {
+                    findTextViews(view.getChildAt(i), result)
+                }
+            }
         }
     }
 }
