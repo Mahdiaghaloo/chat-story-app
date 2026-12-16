@@ -1,304 +1,284 @@
 {
   "title": "راز نیمه‌شب",
-  "startNodeId": "node_1",
+  "startNodeId": "node_start",
   "nodes": [
     {
-      "id": "node_1",
+      "id": "node_start",
       "messages": [
         {
           "sender": "other",
           "senderName": "ناشناس",
-          "text": "سلام... تویی؟ بالاخره آنلاین شدی!",
-          "delayMillis": 600
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "لطفاً بگو که هنوز داخل ساختمونی... همه درها رو از بیرون قفل کردن!",
-          "delayMillis": 1200
-        }
-      ],
-      "choices": [
-        {
-          "text": "تو کی هستی؟ از کجا شماره من رو داری؟",
-          "nextNodeId": "node_who"
-        },
-        {
-          "text": "آره من طبقه‌ سوم هستم، چرا درها قفله؟! چی شده؟",
-          "nextNodeId": "node_where"
-        }
-      ]
-    },
-    {
-      "id": "node_who",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "تو کی هستی؟ از کجا شماره من رو داری؟",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "وقت برای توضیح نیست! اگر شماره‌ات رو نداشتم الان زنده نبودی.",
+          "text": "سلام... بالاخره آنلاین شدی!",
           "delayMillis": 1000
         },
         {
           "sender": "other",
           "senderName": "ناشناس",
-          "text": "صدای پا داره از سمت پله‌های اضطراری میاد... سریع چراغ‌ها رو خاموش کن!",
-          "delayMillis": 1400
-        }
-      ],
-      "choices": [
-        {
-          "text": "چراغ‌ها رو خاموش کردم و زیر میز پنهان شدم.",
-          "nextNodeId": "node_hide_desk"
-        },
-        {
-          "text": "نمی‌تونم بهت اعتماد کنم، دارم زنگ می‌زنم به پلیس!",
-          "nextNodeId": "node_call_police"
-        }
-      ]
-    },
-    {
-      "id": "node_where",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "آره من طبقه‌ سوم هستم، چرا درها قفله؟! چی شده؟",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "نگهبان شیفت شب بیهوش روی زمین افتاده... یه نفر با نقاب وارد ساختمون شده!",
-          "delayMillis": 1100
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "کارت کلید مستر شرکت دستته؟ برای فرار از درِ بالکن بهش نیاز داری.",
-          "delayMillis": 1500
-        }
-      ],
-      "choices": [
-        {
-          "text": "کارت همراهمه، میرم سمت راهروی شرقی به طرف بالکن.",
-          "nextNodeId": "node_east_balcony"
-        },
-        {
-          "text": "کارت توی اتاق سرور جا مونده، برگردم برش دارم؟",
-          "nextNodeId": "node_server_room"
-        }
-      ]
-    },
-    {
-      "id": "node_call_police",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "نمی‌تونم بهت اعتماد کنم، دارم زنگ می‌زنم به پلیس!",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "خطوط رو از کار انداختن، آنتن تماس صفره! خودت صفحه گوشیت رو ببین!",
-          "delayMillis": 1000
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "فقط اینترنت محلی وصله. اگه می‌خوای صبح فردا رو ببینی، همین الان برو قایم شو!",
-          "delayMillis": 1400
-        }
-      ],
-      "choices": [
-        {
-          "text": "راست میگی... آنتن پریده! رفتم زیر میز کنفرانس قایم شدم.",
-          "nextNodeId": "node_hide_desk"
-        }
-      ]
-    },
-    {
-      "id": "node_hide_desk",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "رفتم زیر میز... دستم داره میلرزه.",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "صدای نفس کشیدنت رو هم قطع کن... اون آدم دقیقاً وارد اتاق شد!",
-          "delayMillis": 1200
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "داره کمدها رو زیر و رو می‌کنه... یه چراغ‌قوه دستشه و نورش داره به سمت میزت میاد...",
-          "delayMillis": 1600
-        }
-      ],
-      "choices": [
-        {
-          "text": "کاملاً بی‌حرکت بمون و چشم‌هات رو ببند.",
-          "nextNodeId": "node_stay_still"
-        },
-        {
-          "text": "با تمام قدرت غافلگیرش کن و پایه صندلی رو به طرفش پرت کن!",
-          "nextNodeId": "node_attack_intruder"
-        }
-      ]
-    },
-    {
-      "id": "node_attack_intruder",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "نتونستم تحمل کنم، صندلی رو پرت کردم سمتش!",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "نهههه! چیکار کردی دیوونه؟! شوکر دستش بود...",
-          "delayMillis": 1000
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "[ارتباط با دستگاه شما قطع شد - پایان تراژیک]",
+          "text": "خواهش می‌کنم جواب بده، فکر کنم یکی تو حیاطه... صدای پا شنیدم!",
           "delayMillis": 1800
         }
       ],
       "choices": [
         {
-          "text": "شکست خوردی! شروع دوباره بازی 🔄",
-          "nextNodeId": "node_1"
+          "text": "داری شوخی می‌کنی؟ کی می‌تونه باشه؟",
+          "nextNodeId": "node_step_1"
+        },
+        {
+          "text": "سریع درها رو قفل کن و چراغ‌ها رو خاموش کن!",
+          "nextNodeId": "node_step_2"
         }
       ]
     },
     {
-      "id": "node_stay_still",
+      "id": "node_step_1",
       "messages": [
         {
-          "sender": "me",
-          "senderName": "من",
-          "text": "نفس نکشیدم... نور از روم رد شد.",
-          "delayMillis": 0
-        },
-        {
           "sender": "other",
           "senderName": "ناشناس",
-          "text": "خداروشکر ندیدت! فلش مموریِ گاوصندوق رو برداشت و از اتاق رفت بیرون سمت پله‌ها.",
-          "delayMillis": 1300
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "الان بهترین فرصته، بالکن طبقه سوم بازه و نردبان اضطراری آتش‌نشانی اونجاست. سریع بدو!",
-          "delayMillis": 1500
-        }
-      ],
-      "choices": [
-        {
-          "text": "به سمت در بالکن دویدم و در رو باز کردم!",
-          "nextNodeId": "node_win_escape"
-        }
-      ]
-    },
-    {
-      "id": "node_server_room",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "رفتم سمت اتاق سرور تا کارت رو بردارم.",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "اشتباه کردی! دوربین نشون میده در اتاق سرور قفل هوشمند خورده، توی تله افتادی!",
-          "delayMillis": 1100
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "اون پشت سرته...",
-          "delayMillis": 1500
-        }
-      ],
-      "choices": [
-        {
-          "text": "گیر افتادی! شروع مجدد 🔄",
-          "nextNodeId": "node_1"
-        }
-      ]
-    },
-    {
-      "id": "node_east_balcony",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "رسیدم به راهروی شرقی، در بالکن همینجاست.",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "کارت رو بکش... سریع!",
-          "delayMillis": 900
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "عالیه! نردبان اضطراری رو بکش پایین و برو تو حیاط پشتی.",
-          "delayMillis": 1300
-        }
-      ],
-      "choices": [
-        {
-          "text": "پریدم تو حیاط پشتی و از درِ کوچک زدم بیرون!",
-          "nextNodeId": "node_win_escape"
-        }
-      ]
-    },
-    {
-      "id": "node_win_escape",
-      "messages": [
-        {
-          "sender": "me",
-          "senderName": "من",
-          "text": "رسیدم توی خیابون! امنیت برقراره و گشت پلیس هم سر کوچه بود و رفتم پیششون.",
-          "delayMillis": 0
-        },
-        {
-          "sender": "other",
-          "senderName": "ناشناس",
-          "text": "زنده موندی رفیق! نقابدار رو هم پلیس محاصره کرد... راستی، من همون همکارت آرش بودم که از دوربین‌های مداربسته راهنماییت می‌کردم!",
+          "text": "شوخی چیه؟! نفسم بالا نمیاد...",
           "delayMillis": 1200
         },
         {
           "sender": "other",
           "senderName": "ناشناس",
-          "text": "دمت گرم، هوش و شجاعتت فوق‌العاده بود. پرونده راز نیمه‌شب بسته شد! 🏆",
-          "delayMillis": 1500
+          "text": "از پنجره دیدمش، یه کاپشن سیاه پوشیده و زل زده به اتاقم!",
+          "delayMillis": 2000
         }
       ],
       "choices": [
         {
-          "text": "تبریک! بازی با موفقیت به پایان رسید 🎉 (بازی دوباره)",
-          "nextNodeId": "node_1"
+          "text": "همین الان زنگ بزن به ۱۱۰!",
+          "nextNodeId": "node_step_3"
+        },
+        {
+          "text": "پرده رو بکش و برو توی کمد قایم شو!",
+          "nextNodeId": "node_step_4"
+        }
+      ]
+    },
+    {
+      "id": "node_step_2",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "در ورودی رو قفل کردم... چراغ‌ها رو هم خاموش کردم.",
+          "delayMillis": 1400
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "صدا قطع شد... ولی حس می‌کنم یکی داره دستگیره در رو تکون میده!!",
+          "delayMillis": 2000
+        }
+      ],
+      "choices": [
+        {
+          "text": "جیغ بزن و بگو زنگ زدی به پلیس!",
+          "nextNodeId": "node_step_5"
+        },
+        {
+          "text": "ساکت بمون و آروم برو یه چاقو بردار!",
+          "nextNodeId": "node_step_6"
+        }
+      ]
+    },
+    {
+      "id": "node_step_3",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "گوشی خط نمیده! فقط اینترنت این برنامه به زور وصله!",
+          "delayMillis": 1400
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "وای خدای من... صدای شکستن شیشه هال اومد! وارد خونه شد!!",
+          "delayMillis": 2000
+        }
+      ],
+      "choices": [
+        {
+          "text": "فرار کن سمت بالکن و کمک بخواه!",
+          "nextNodeId": "node_paywall_climax"
+        },
+        {
+          "text": "زیر تخت قایم شو و اصلاً نفس نکش!",
+          "nextNodeId": "node_paywall_climax"
+        }
+      ]
+    },
+    {
+      "id": "node_step_4",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "رفتم تو کمد قایم شدم... صدای باز شدن در اومد.",
+          "delayMillis": 1500
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "داره قدم می‌زنه... قدم‌هاش دارن میان سمت اتاق خواب!",
+          "delayMillis": 2000
+        }
+      ],
+      "choices": [
+        {
+          "text": "همونجا بمون و تکون نخور!",
+          "nextNodeId": "node_paywall_climax"
+        },
+        {
+          "text": "در کمد رو محکم نگه دار!",
+          "nextNodeId": "node_paywall_climax"
+        }
+      ]
+    },
+    {
+      "id": "node_step_5",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "فریاد زدم... یکهو صدای در زدن قطع شد.",
+          "delayMillis": 1300
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "اما بعدش یه پیامک اومد رو گوشیم: «می‌دونم کجایی، در رو باز کن!»",
+          "delayMillis": 2000
+        }
+      ],
+      "choices": [
+        {
+          "text": "پیامک از چه شماره‌ای اومده؟",
+          "nextNodeId": "node_paywall_climax"
+        },
+        {
+          "text": "یا خدا! یعنی کی می‌تونه باشه؟",
+          "nextNodeId": "node_paywall_climax"
+        }
+      ]
+    },
+    {
+      "id": "node_step_6",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "رسیدم آشپزخونه... چاقو رو برداشتم.",
+          "delayMillis": 1400
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "سایه یه نفر رو روی دیوار راهرو می‌بینم... داره میاد سمتم!",
+          "delayMillis": 2000
+        }
+      ],
+      "choices": [
+        {
+          "text": "آماده باش از خودت دفاع کنی!",
+          "nextNodeId": "node_paywall_climax"
+        },
+        {
+          "text": "چراغ رو یهو روشن کن و غافلگیرش کن!",
+          "nextNodeId": "node_paywall_climax"
+        }
+      ]
+    },
+    {
+      "id": "node_paywall_climax",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "داره دستگیره در اتاق رو فشار میده...",
+          "delayMillis": 1500
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "در باز شد... صورتش رو دیدم...",
+          "delayMillis": 1800
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "باورم نمیشه... این... این که تویی؟!! 😱",
+          "delayMillis": 2200
+        }
+      ],
+      "choices": [
+        {
+          "text": "من؟! من که الان دارم باهات چت می‌کنم! سریع از در پشتی فرار کن!",
+          "nextNodeId": "node_chapter_2_escape"
+        },
+        {
+          "text": "اون یک ماسکه! سریع چاقو رو پرت کن سمتش و داد بزن!",
+          "nextNodeId": "node_chapter_2_fight"
+        }
+      ]
+    },
+    {
+      "id": "node_chapter_2_escape",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "راست میگی... اون یه ماسک شبیه چهره تو زده روی صورتش!!",
+          "delayMillis": 1200
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "از پنجره پشتی پریدم توی کوچه، صدای آژیر گشت پلیس محله داره میاد!",
+          "delayMillis": 1500
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "پلیس محاصره‌اش کرد... من نجات پیدا کردم رفیق! اگه راهنماییم نمی‌کردی الان زنده نبودم. تو فوق‌العاده بودی! 🏆",
+          "delayMillis": 1800
+        }
+      ],
+      "choices": [
+        {
+          "text": "خداروشکر! پایان فصل اول و دوم 🎉 (شروع مجدد بازی)",
+          "nextNodeId": "node_start"
+        }
+      ]
+    },
+    {
+      "id": "node_chapter_2_fight",
+      "messages": [
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "داد زدم و گلدون رو پرت کردم سمتش... خورد به صورتش و ماسک افتاد زمین!",
+          "delayMillis": 1300
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "ترسید و پا به فرار گذاشت! همسایه‌ها ریختن بیرون و گیرش انداختن.",
+          "delayMillis": 1600
+        },
+        {
+          "sender": "other",
+          "senderName": "ناشناس",
+          "text": "کابوس امشب تموم شد... ممنون که تنهام نذاشتی و جونم رو نجات دادی قهرمان! ❤️",
+          "delayMillis": 1800
+        }
+      ],
+      "choices": [
+        {
+          "text": "تبریک! پرونده راز نیمه‌شب بسته شد 🏆 (شروع مجدد)",
+          "nextNodeId": "node_start"
         }
       ]
     }
